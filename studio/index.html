@@ -7,11 +7,11 @@
 <title>Motion Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Fraunces:opsz,wght@9..144,700&family=Space+Grotesk:wght@700&family=Caveat:wght@700&family=Anton&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#f5f1e8; --card:#fffdf9; --ink:#1d1b16; --muted:#716b5e; --line:#e4ddcd;
-  --accent:#ff4d2e; --blue:#2453ff; --blue-soft:#e8edff; --r:14px; --nameW:128px; --deckbg:#ffffff;
+  --accent:#ff4d2e; --blue:#2453ff; --blue-soft:#e8edff; --violet:#8a3ffc; --r:14px; --nameW:128px; --deckbg:#ffffff;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -21,53 +21,87 @@ button{cursor:pointer}
 [hidden]{display:none!important}
 
 /* ---------- top bar ---------- */
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap;position:relative;z-index:20}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.18rem;letter-spacing:-.015em}
 .brand svg{width:30px;height:30px}
 .brand svg .trail{stroke-dasharray:4 5;animation:march 1.2s linear infinite}
 @keyframes march{to{stroke-dashoffset:-18}}
 .tag{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--blue);background:var(--blue-soft);padding:3px 8px;border-radius:99px}
-.acts{display:flex;gap:6px;flex-wrap:wrap}
-.btn{border:1px solid var(--line);background:var(--card);padding:8px 13px;border-radius:10px;font-weight:600;font-size:.92rem;display:inline-flex;align-items:center;gap:6px;transition:border-color .12s,background .12s,transform .1s}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 13px;border-radius:10px;font-weight:600;font-size:.92rem;display:inline-flex;align-items:center;gap:6px;transition:border-color .12s,background .12s,transform .1s;white-space:nowrap}
 .btn:hover{border-color:var(--ink)}
 .btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.35;pointer-events:none}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.primary:hover{background:#ea3d1f}
-.btn.warn{background:#fff1ed;border-color:var(--accent);color:#b52a12}
+.btn.sm{padding:5px 10px;font-size:.8rem;border-radius:8px}
+.btn.icon{padding:8px 10px}
 .btn svg{width:16px;height:16px}
-.btn .lab-long{margin-left:-2px}
+.menu{position:relative}
+.menu summary{list-style:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu[open] summary{border-color:var(--ink)}
+.menu-pop{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -18px rgba(50,35,10,.4);padding:6px;min-width:230px;z-index:30}
+.menu-pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;font-weight:600;font-size:.92rem}
+.menu-pop button:hover{background:#f3eee3}
+.menu-pop button span{display:block;font-weight:400;font-size:.78rem;color:var(--muted)}
+.menu-pop hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
 
 /* ---------- layout ---------- */
-.studio{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:minmax(0,1fr) auto;gap:14px;padding:14px}
-.stagewrap{grid-column:1;grid-row:1;position:relative;min-height:0;display:grid;place-items:center;
+.studio{flex:1;min-height:0;display:grid;grid-template-columns:128px minmax(0,1fr) 352px;grid-template-rows:minmax(0,1fr) auto;gap:14px;padding:14px}
+.slides{grid-column:1;grid-row:1/span 2;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px 4px 8px 2px;min-height:0}
+#slideList{display:flex;flex-direction:column;gap:10px}
+.sl{position:relative;border-radius:10px;background:#fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;flex:none;transition:box-shadow .12s;user-select:none;-webkit-user-select:none}
+.sl:hover{box-shadow:0 0 0 1px var(--ink)}
+.sl.on{box-shadow:0 0 0 3px var(--blue)}
+.sl img,.sl .ph{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;object-fit:cover;background:#fff;pointer-events:none}
+.sl .num{position:absolute;left:5px;top:4px;font-size:.68rem;font-weight:800;background:rgba(255,253,249,.92);border-radius:6px;padding:0 5px;color:var(--muted)}
+.sl.on .num{color:var(--blue)}
+.sl .trb{position:absolute;left:5px;bottom:4px;font-size:.6rem;font-weight:700;background:rgba(29,27,22,.78);color:#fff;border-radius:5px;padding:0 5px}
+.sl .sl-acts{position:absolute;right:4px;top:4px;display:none;gap:3px}
+.sl.on .sl-acts{display:flex}
+.sl-act{width:22px;height:22px;border-radius:6px;border:0;background:rgba(29,27,22,.82);color:#fff;font-size:.74rem;display:grid;place-items:center;padding:0}
+.sl-act:hover{background:var(--accent)}
+.sl.sortable-ghost{opacity:.35}
+.addslide{flex:none;border:1.5px dashed #cfc5ae;background:none;border-radius:10px;aspect-ratio:16/9;font-weight:700;color:var(--muted);font-size:.85rem}
+.addslide:hover{border-color:var(--ink);color:var(--ink)}
+
+.stagewrap{grid-column:2;grid-row:1;position:relative;min-height:0;display:grid;place-items:center;
   background-image:radial-gradient(#ddd5c3 1px,transparent 1px);background-size:18px 18px;border-radius:var(--r)}
 .frame{position:relative;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 22px 44px -22px rgba(50,35,10,.35);transition:box-shadow .2s}
-#stage{touch-action:none}
-#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hint{position:absolute;top:12px;left:50%;transform:translate(-50%,-6px);max-width:calc(100% - 24px);background:var(--ink);color:#fff;padding:8px 15px;border-radius:99px;font-size:.88rem;font-weight:600;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;text-align:center;z-index:3}
+#stage{touch-action:none;transform-origin:50% 50%}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.overlay{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none;z-index:2;transform-origin:50% 50%}
+.hint{position:absolute;top:12px;left:50%;transform:translate(-50%,-6px);max-width:calc(100% - 24px);background:var(--ink);color:#fff;padding:8px 15px;border-radius:99px;font-size:.88rem;font-weight:600;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;text-align:center;z-index:6}
 .hint.show{opacity:1;transform:translate(-50%,0)}
-body[data-mode=draw] .frame{box-shadow:0 0 0 3px var(--blue),0 22px 44px -22px rgba(36,83,255,.45);cursor:crosshair}
+body[data-mode=path] .frame,body[data-mode=doodle] .frame{box-shadow:0 0 0 3px var(--blue),0 22px 44px -22px rgba(36,83,255,.45);cursor:crosshair}
+body[data-mode=doodle] .frame{box-shadow:0 0 0 3px var(--violet),0 22px 44px -22px rgba(138,63,252,.45)}
 
 /* ---------- side panel ---------- */
-.panel{grid-column:2;grid-row:1/span 2;overflow:auto;display:flex;flex-direction:column;gap:12px;min-height:0;padding-bottom:4px}
+.panel{grid-column:3;grid-row:1/span 2;overflow:auto;display:flex;flex-direction:column;gap:12px;min-height:0;padding-bottom:4px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
 .add{display:flex;gap:8px}
 .add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-weight:600}
 .add input:focus,textarea:focus,.two input:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:transparent}
-h3{margin:0 0 10px;font-size:.95rem;letter-spacing:-.01em}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.qbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;font-weight:700;font-size:.82rem;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.qbtn:hover{border-color:var(--ink)}
+.qbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qbtn svg{width:16px;height:16px}
+.shapegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.shapegrid button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px;aspect-ratio:1;display:grid;place-items:center}
+.shapegrid button:hover{border-color:var(--ink)}
+.shapegrid svg{width:100%;height:100%}
+h3{margin:0 0 10px;font-size:.98rem;letter-spacing:-.01em}
 .lbl{display:block;margin:14px 0 7px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sub{margin:6px 0 0;font-size:.8rem;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:#fff;padding:6px 11px;border-radius:99px;font-size:.84rem;font-weight:600;transition:background .12s,border-color .12s}
 .chip:hover{border-color:var(--ink)}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.chip.soft{color:var(--muted);border-style:dashed}
 textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-weight:700;font-size:1.05rem;resize:vertical;min-height:52px}
-.drawbtn{margin-top:10px;width:100%;border:0;border-radius:12px;padding:12px;background:var(--blue);color:#fff;font-weight:700;font-size:1rem;display:flex;gap:9px;align-items:center;justify-content:center;box-shadow:0 10px 22px -12px var(--blue)}
-.drawbtn svg{width:20px;height:20px}
-body[data-mode=draw] .drawbtn{animation:pulse 1s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(36,83,255,.18),0 10px 22px -12px var(--blue)}}
-.subrow{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:.82rem;color:var(--muted)}
-.link{background:none;border:0;padding:2px 0;color:var(--muted);text-decoration:underline;font-size:.82rem}
+.magic{width:100%;border:0;border-radius:12px;padding:12px;background:linear-gradient(100deg,#ff4d2e,#b04bff 55%,#2453ff);color:#fff;font-weight:800;font-size:1rem;box-shadow:0 12px 24px -14px #8a3ffc;background-size:160% 100%;transition:background-position .4s}
+.magic:hover{background-position:100% 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .two label{font-size:.8rem;color:var(--muted);font-weight:600}
 .two input{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;font-weight:700;font-variant-numeric:tabular-nums}
@@ -80,39 +114,143 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 .sw.custom{position:relative;overflow:hidden;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)}
 .sw.custom input{position:absolute;inset:-6px;opacity:0;cursor:pointer}
 .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
-.actions .btn{flex:1;justify-content:center}
+.actions .btn{flex:1;justify-content:center;padding:8px 8px}
 .btn.danger:hover{border-color:var(--accent);color:var(--accent)}
-.howto{margin:0;padding-left:20px;color:var(--muted);font-size:.9rem}
+details.more summary{cursor:pointer;font-weight:700;font-size:.85rem;color:var(--muted);margin-top:14px;list-style:none}
+details.more summary::before{content:"▸ ";}
+details.more[open] summary::before{content:"▾ ";}
+.howto{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:.88rem}
 .howto li{margin:4px 0}
 .howto b{color:var(--ink)}
 .kbd{font-family:ui-monospace,Menlo,monospace;font-size:.75rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff;color:var(--ink)}
-.oss{font-size:.78rem;color:var(--muted)}
+.oss{font-size:.76rem;color:var(--muted);margin:12px 0 0}
 .oss a{color:var(--muted)}
 
+/* tabs */
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#f1ece1;border-radius:11px;padding:3px;margin:12px 0 4px}
+.tabs button{border:0;background:none;border-radius:9px;padding:7px;font-weight:700;font-size:.88rem;color:var(--muted)}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(50,35,10,.15)}
+
+/* counters */
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.presets button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;text-align:left;font-weight:700;font-size:.85rem}
+.presets button span{display:block;font-weight:400;font-size:.74rem;color:var(--muted)}
+.presets button:hover{border-color:var(--ink)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.three label,.two label{font-size:.8rem;color:var(--muted);font-weight:600}
+.three input{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.txt{display:block;width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;font-weight:700}
+.three input:focus,.txt:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:transparent}
+.csum{background:#f4efe4;border-radius:10px;padding:8px 10px;margin-top:10px;color:var(--ink)}
+.inl{width:64px!important;display:inline-block!important;margin:0 4px!important;padding:4px 8px!important}
+.cpill{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:4px;background:rgba(29,27,22,.78);border-radius:99px;padding:4px;z-index:8;opacity:.4;transition:opacity .2s}
+.cpill:hover{opacity:1}
+.cpill button{border:0;background:none;color:#fff;font-weight:700;font-size:.85rem;padding:7px 13px;border-radius:99px}
+.cpill button:hover{background:rgba(255,255,255,.16)}
+@media (hover:none){ .cpill{opacity:.85} }
+.seg.run{background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--c);cursor:default}
+
+/* phases (in / while on / out) */
+.phase{border:1px solid var(--line);border-radius:12px;margin-top:8px;background:#fff;overflow:hidden}
+.phase.open{border-color:#cfc5ae}
+.ph-head{width:100%;display:grid;grid-template-columns:auto 1fr auto 14px;align-items:center;gap:10px;border:0;background:none;padding:9px 11px;text-align:left}
+.ph-lab{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);width:66px}
+.ph-val{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.92rem;min-width:0;white-space:nowrap;overflow:hidden}
+.ph-time{font-family:ui-monospace,Menlo,monospace;font-size:.72rem;color:var(--muted)}
+.ph-head .chev{width:14px;height:14px;transition:transform .15s;color:var(--muted)}
+.phase.open .chev{transform:rotate(180deg)}
+.phase.none .ph-val{color:var(--muted);font-weight:600}
+.ph-body{padding:2px 11px 12px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tile{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.74rem;font-weight:700;transition:border-color .12s,background .12s}
+.tile:hover{border-color:var(--ink)}
+.tile.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.tile b{font-weight:700;white-space:nowrap}
+.morebtn{grid-column:1/-1;border:1px dashed #cfc5ae;background:none;border-radius:10px;padding:6px;font-weight:700;font-size:.8rem;color:var(--muted)}
+.morebtn:hover{border-color:var(--ink);color:var(--ink)}
+.pathrow{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.pathrow .btn{flex:1;justify-content:center}
+.fine{margin-top:8px}
+.fine summary{cursor:pointer;font-weight:700;font-size:.8rem;color:var(--muted);list-style:none}
+.fine summary::before{content:"▸ "}
+.fine[open] summary::before{content:"▾ "}
+
+/* mini previews (pure CSS) */
+.pv{width:44px;height:26px;border-radius:7px;background:#f4efe4;display:grid;place-items:center;overflow:hidden;flex:none;color:var(--accent)}
+.tile.on .pv{background:#fff}
+.pv i{font-style:normal;font-weight:800;font-size:.9rem;display:inline-block;line-height:1}
+.tile:hover .pv i,.tile.on .pv i,.ph-head .pv i{animation:var(--a) 1.9s infinite both}
+@media (hover:none){ .tile .pv i{animation:var(--a) 2.2s infinite both} }
+.pv-in-path i{--a:pvPath} .pv-in-pop i{--a:pvPop} .pv-in-slam i{--a:pvSlam} .pv-in-rise i{--a:pvRise} .pv-in-fade i{--a:pvFade}
+.pv-in-type i{--a:pvType;animation-timing-function:steps(4)!important} .pv-in-decode i{--a:pvDecode} .pv-in-draw i{--a:pvDraw} .pv-in-drop i{--a:pvDrop}
+.pv-in-zoom i{--a:pvZoom} .pv-in-spin i{--a:pvSpin} .pv-in-flip i{--a:pvFlip} .pv-in-slide i{--a:pvSlide} .pv-in-glitch i{--a:pvGlitch} .pv-in-none i{--a:none}
+.pv-em-none i{--a:none;opacity:.35} .pv-em-pulse i{--a:pvPulse} .pv-em-heartbeat i{--a:pvBeat} .pv-em-shake i{--a:pvShake} .pv-em-wobble i{--a:pvWobble}
+.pv-em-hop i{--a:pvHop} .pv-em-jelly i{--a:pvJelly} .pv-em-spin i{--a:pvTurn} .pv-em-float i{--a:pvFloat} .pv-em-glow i{--a:pvGlow} .pv-em-rainbow i{--a:pvRainbow}
+.pv-out-none i{--a:none} .pv-out-fade i{--a:pvOFade} .pv-out-shrink i{--a:pvOShrink} .pv-out-lift i{--a:pvOLift} .pv-out-fall i{--a:pvOFall}
+.pv-out-spinout i{--a:pvOSpin} .pv-out-slideout i{--a:pvOSlide} .pv-out-burst i{--a:pvOBurst} .pv-out-glitchout i{--a:pvOGlitch}
+@keyframes pvPath{0%{transform:translate(-26px,16px);opacity:0}8%{opacity:1}40%{transform:translate(-6px,-12px)}70%,100%{transform:none}}
+@keyframes pvPop{0%{transform:scale(0)}30%{transform:scale(1.2)}45%,100%{transform:scale(1)}}
+@keyframes pvSlam{0%{transform:scale(3);opacity:0}22%{transform:scale(1);opacity:1}28%{transform:scale(.9)}36%,100%{transform:scale(1)}}
+@keyframes pvRise{0%{transform:translateY(14px);opacity:0}40%,100%{transform:none;opacity:1}}
+@keyframes pvFade{0%{opacity:0}50%,100%{opacity:1}}
+@keyframes pvType{0%{clip-path:inset(0 100% 0 0)}55%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes pvDecode{0%{filter:blur(4px);opacity:.2}12%{opacity:.9}20%{opacity:.3}30%{opacity:.9;filter:blur(2px)}50%,100%{filter:none;opacity:1}}
+@keyframes pvDraw{0%{clip-path:inset(0 100% 0 0)}60%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes pvDrop{0%{transform:translateY(-30px)}25%{transform:none}33%{transform:translateY(-8px)}41%,100%{transform:none}}
+@keyframes pvZoom{0%{transform:scale(.1);opacity:0}40%,100%{transform:none;opacity:1}}
+@keyframes pvSpin{0%{transform:rotate(-540deg) scale(0)}45%,100%{transform:none}}
+@keyframes pvFlip{0%{transform:scaleX(0)}30%{transform:scaleX(1.15)}40%,100%{transform:none}}
+@keyframes pvSlide{0%{transform:translateX(-36px);opacity:0}40%,100%{transform:none;opacity:1}}
+@keyframes pvGlitch{0%{transform:translateX(-6px) skewX(25deg);opacity:.3;color:#00b8d9}8%{transform:translateX(5px);opacity:1}16%{transform:translateX(-3px) skewX(-15deg);color:#e8308a}24%{opacity:.3}32%,100%{transform:none;opacity:1}}
+@keyframes pvPulse{0%,55%,100%{transform:none}28%{transform:scale(1.3)}}
+@keyframes pvBeat{0%,60%,100%{transform:none}12%{transform:scale(1.3)}24%{transform:none}36%{transform:scale(1.2)}}
+@keyframes pvShake{0%,50%,100%{transform:none}8%,24%,40%{transform:translateX(-5px)}16%,32%{transform:translateX(5px)}}
+@keyframes pvWobble{0%,60%,100%{transform:none}15%{transform:rotate(-14deg)}30%{transform:rotate(12deg)}45%{transform:rotate(-6deg)}}
+@keyframes pvHop{0%,50%,100%{transform:none}25%{transform:translateY(-11px)}}
+@keyframes pvJelly{0%,80%,100%{transform:none}20%{transform:scale(1.3,.7)}35%{transform:scale(.8,1.2)}50%{transform:scale(1.1,.9)}65%{transform:scale(.97,1.03)}}
+@keyframes pvTurn{0%{transform:none}60%,100%{transform:rotate(360deg)}}
+@keyframes pvFloat{0%,100%{transform:translateY(3px)}50%{transform:translateY(-4px)}}
+@keyframes pvGlow{0%,100%{text-shadow:none}50%{text-shadow:0 0 8px currentColor,0 0 14px currentColor}}
+@keyframes pvRainbow{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(360deg)}}
+@keyframes pvOFade{0%,20%{opacity:1}60%,100%{opacity:0}}
+@keyframes pvOShrink{0%,20%{transform:none}60%,100%{transform:scale(0)}}
+@keyframes pvOLift{0%,20%{transform:none;opacity:1}60%,100%{transform:translateY(-18px);opacity:0}}
+@keyframes pvOFall{0%,20%{transform:none}60%,100%{transform:translateY(36px) rotate(30deg)}}
+@keyframes pvOSpin{0%,20%{transform:none}60%,100%{transform:rotate(400deg) scale(0)}}
+@keyframes pvOSlide{0%,20%{transform:none;opacity:1}55%,100%{transform:translateX(40px);opacity:0}}
+@keyframes pvOBurst{0%,20%{transform:none;opacity:1}50%,100%{transform:scale(2.4);opacity:0}}
+@keyframes pvOGlitch{0%,20%{transform:none;opacity:1}26%{transform:translateX(5px) skewX(20deg);color:#00b8d9}32%{opacity:.2}38%{transform:translateX(-4px);opacity:1;color:#e8308a}46%,100%{opacity:0}}
+
 /* ---------- timeline ---------- */
-.tl{grid-column:1;grid-row:2;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px 12px;max-height:34vh;overflow:auto}
-.tl-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.tl{grid-column:2;grid-row:2;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px 12px;max-height:34vh;overflow:auto}
+.tl-head{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
 .play{width:38px;height:38px;flex:none;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center;transition:transform .1s}
 .play:active{transform:scale(.94)}
 .play svg{width:16px;height:16px}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.tl-tip{margin-left:auto;font-size:.8rem;color:var(--muted);text-align:right}
+.tl-tip{margin-left:auto;font-size:.78rem;color:var(--muted);text-align:right}
 .tl-body{position:relative}
 .tl-row{display:grid;grid-template-columns:var(--nameW) minmax(0,1fr);align-items:center;height:34px}
 .tl-name{font-weight:700;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px;cursor:pointer}
 .tl-row.on .tl-name{color:var(--blue)}
 .tl-track{position:relative;height:26px;border-radius:8px;background:#f1ece1}
-.ruler{height:22px}
-.ruler .tl-track{background:none;height:22px;cursor:ew-resize;touch-action:none}
-.tick{position:absolute;top:2px;font-size:.68rem;color:var(--muted);transform:translateX(-50%);font-family:ui-monospace,Menlo,monospace}
+.ruler{height:24px}
+.ruler .tl-track{background:none;height:24px;cursor:ew-resize;touch-action:none}
+.tick{position:absolute;top:2px;font-size:.68rem;color:var(--muted);transform:translateX(-50%);font-family:ui-monospace,Menlo,monospace;pointer-events:none}
 .tick::after{content:"";position:absolute;left:50%;top:16px;width:1px;height:5px;background:var(--line)}
+.flag{position:absolute;top:0;transform:translateX(-50%);border:0;background:var(--violet);color:#fff;font-size:.6rem;font-weight:800;border-radius:6px;padding:2px 5px;z-index:2;line-height:1.2}
+.flag:hover{background:var(--accent)}
+.stopline{position:absolute;top:24px;bottom:0;width:0;border-left:2px dashed var(--violet);opacity:.55;left:calc(var(--nameW) + (100% - var(--nameW)) * var(--sf));pointer-events:none}
 .seg{position:absolute;top:2px;bottom:2px;border-radius:7px;background:var(--c);color:var(--tc,#fff);font-size:.72rem;font-weight:700;padding:0 14px 0 8px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;cursor:grab;touch-action:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.14);min-width:14px}
 .seg:active{cursor:grabbing}
+.seg.em{background:repeating-linear-gradient(-45deg,var(--c) 0 7px,color-mix(in srgb,var(--c) 70%,#fff) 7px 14px)}
+.seg.out{background:#5c564a;color:#fff}
 .tl-row.on .seg{outline:2px solid var(--ink);outline-offset:1px}
-.seg .grip{position:absolute;right:0;top:0;bottom:0;width:12px;cursor:ew-resize;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4))}
+.seg .grip{position:absolute;right:0;top:0;bottom:0;width:12px;cursor:ew-resize;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45))}
 .seg.static{left:0;right:0;background:repeating-linear-gradient(45deg,#e2dbcb 0 6px,#ece6d9 6px 12px);color:var(--muted);cursor:pointer;box-shadow:none}
-.playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);left:calc(var(--nameW) + (100% - var(--nameW)) * var(--f,1));transform:translateX(-1px);pointer-events:none}
+.playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);left:calc(var(--nameW) + (100% - var(--nameW)) * var(--f,1));transform:translateX(-1px);pointer-events:none;z-index:3}
 .playhead::before{content:"";position:absolute;top:-1px;left:-5px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.tl-body.posed .playhead{display:none}
 .empty-tl{color:var(--muted);font-size:.88rem;padding:8px 0}
 
 /* ---------- toast ---------- */
@@ -120,24 +258,37 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- presenting ---------- */
-body.presenting .top,body.presenting .panel,body.presenting .tl{display:none}
+.pres-ui{display:none}
+body.presenting .top,body.presenting .panel,body.presenting .tl,body.presenting .slides{display:none}
 body.presenting .studio{padding:0;display:block}
-body.presenting .stagewrap{position:fixed;inset:0;border-radius:0;background:var(--deckbg);cursor:pointer;z-index:40}
+body.presenting .stagewrap{position:fixed;inset:0;border-radius:0;background:var(--deckbg);background-image:none;cursor:pointer;z-index:40;touch-action:none}
 .stagewrap:fullscreen{background:var(--deckbg)}
 body.presenting .frame{box-shadow:none;border-radius:0}
+body.presenting .pres-ui{display:block}
+.pbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(128,128,128,.12);z-index:7}
+.pbar i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+.pnum{position:absolute;right:14px;bottom:10px;font:700 .8rem ui-monospace,Menlo,monospace;color:rgba(128,128,128,.7);z-index:7}
+.pwait{position:absolute;left:14px;bottom:10px;font-weight:700;font-size:.8rem;color:rgba(128,128,128,.75);z-index:7;opacity:0;transition:opacity .3s}
+.pwait.show{opacity:1}
+.pres-x{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(29,27,22,.5);color:#fff;font-size:1rem;opacity:.25;z-index:8;transition:opacity .2s}
+.pres-x:hover{opacity:1}
 
 /* ---------- phone / small screens ---------- */
 @media (max-width:900px){
-  :root{--nameW:88px}
+  :root{--nameW:84px}
   body{height:auto;min-height:100vh;overflow:auto}
-  .studio{display:flex;flex-direction:column;padding:12px 16px 24px;gap:12px}
-  .stagewrap{aspect-ratio:16/9;width:100%;flex:none;background-size:14px 14px;position:sticky;top:0;z-index:5;background-color:var(--paper);box-shadow:0 8px 12px -10px rgba(50,35,10,.25)}
-  .tl{max-height:none}
+  .studio{display:flex;flex-direction:column;padding:12px 14px 28px;gap:12px}
+  .stagewrap{order:1;aspect-ratio:16/9;width:100%;flex:none;background-size:14px 14px;position:sticky;top:0;z-index:5;background-color:var(--paper);box-shadow:0 8px 12px -10px rgba(50,35,10,.25)}
+  .slides{order:2;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:2px 2px 6px}
+  #slideList{flex-direction:row}
+  .sl{width:104px}
+  .addslide{width:104px}
+  .panel{order:3;overflow:visible}
+  .tl{order:4;max-height:none}
   .tl-tip{display:none}
-  .panel{overflow:visible}
-  .top{padding:10px 16px}
+  .top{padding:10px 14px}
   .acts .btn{padding:7px 10px;font-size:.85rem}
-  .acts .btn .lab-long{display:none}
+  .acts .lab-long{display:none}
 }
 </style>
 </head>
@@ -146,89 +297,133 @@ body.presenting .frame{box-shadow:none;border-radius:0}
 <header class="top">
   <div class="brand">
     <svg viewBox="0 0 32 32" aria-hidden="true"><path class="trail" d="M3 27 C 8 8, 20 30, 26 9" fill="none" stroke="#2453ff" stroke-width="2.4" stroke-linecap="round"/><circle cx="26" cy="8" r="4.2" fill="#ff4d2e"/></svg>
-    Motion Studio <span class="tag">prototype</span>
+    Motion Studio <span class="tag">beta</span>
   </div>
   <nav class="acts">
-    <button class="btn" id="bNew">New</button>
-    <button class="btn" id="bOpen">Open<span class="lab-long">file</span></button>
-    <button class="btn" id="bSave">Save<span class="lab-long">file</span></button>
-    <button class="btn" id="bShare">Share<span class="lab-long">link</span></button>
+    <button class="btn icon" id="bUndo" aria-label="Undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.5 6.5h7a4 4 0 0 1 0 8H7"/></svg></button>
+    <button class="btn icon" id="bRedo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 3.5 3 3-3 3"/><path d="M13.5 6.5h-7a4 4 0 0 0 0 8H9"/></svg></button>
+    <details class="menu" id="menu">
+      <summary class="btn">Deck<span class="lab-long">&nbsp;▾</span></summary>
+      <div class="menu-pop">
+        <button data-m="new">New blank deck<span>Undo brings the old one back</span></button>
+        <button data-m="demo">Load the demo deck<span>A tour of what it can do</span></button>
+        <hr>
+        <button data-m="open">Open a deck file…</button>
+        <button data-m="save">Save as a file<span>motion-studio-deck.json</span></button>
+        <button data-m="share">Copy a share link<span>The deck travels inside the link</span></button>
+      </div>
+    </details>
     <button class="btn primary" id="bPresent"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Present</button>
     <input type="file" id="fileIn" accept=".json,application/json" hidden>
   </nav>
 </header>
 
 <main class="studio">
+  <nav class="slides" aria-label="Slides">
+    <div id="slideList"></div>
+    <button class="addslide" id="bAddSlide">+ Slide</button>
+  </nav>
+
   <section class="stagewrap" id="stagewrap">
     <div class="frame" id="frame">
       <div id="stage"></div>
       <canvas id="fx"></canvas>
     </div>
     <div class="hint" id="hint"></div>
+    <div class="pres-ui">
+      <div class="pbar"><i id="pbarFill"></i></div>
+      <span class="pwait" id="pwait">Click to continue</span>
+      <span class="pnum" id="pnum"></span>
+      <div class="cpill" id="cpill" hidden><button data-cc="toggle" id="ccToggle">❚❚ Pause</button><button data-cc="restart">↺ Restart</button><button data-cc="plus" id="ccPlus">+30 s</button></div>
+      <button class="pres-x" id="bExitPres" aria-label="Stop presenting">✕</button>
+    </div>
   </section>
 
   <section class="tl" aria-label="Timeline">
     <div class="tl-head">
       <button class="play" id="bPlay" aria-label="Play"></button>
       <span class="mono" id="tTime">0.0 / 0.0 s</span>
-      <span class="tl-tip">Drag a bar to move it &middot; drag its right edge to stretch it &middot; drag the ruler to scrub</span>
+      <button class="btn sm" id="bStop" title="While presenting, the slide waits here for your click">⏸ Add click-pause</button>
+      <span class="tl-tip">Drag a bar to move it · drag its right edge to stretch it · drag the ruler to scrub</span>
     </div>
-    <div class="tl-body" id="tlBody">
+    <div class="tl-body posed" id="tlBody">
       <div class="tl-row ruler"><div class="tl-name mono">time</div><div class="tl-track" id="ruler"></div></div>
       <div id="tlRows"></div>
+      <div id="stopLines"></div>
       <div class="playhead"></div>
     </div>
   </section>
 
   <aside class="panel">
-    <form class="add card" id="addForm" autocomplete="off">
-      <input id="addText" placeholder="Type a team name, a word, an emoji…" maxlength="80" aria-label="Text to add">
-      <button class="btn primary" type="submit">Add</button>
-    </form>
+    <div class="card">
+      <form class="add" id="addForm" autocomplete="off">
+        <input id="addText" placeholder="Type a title, a name, an emoji…" maxlength="120" aria-label="Text to add">
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+      <div class="quick">
+        <button class="qbtn" id="bShape"><svg viewBox="0 0 100 100"><path d="M50 4l13 30 33 3-25 22 8 33-29-18-29 18 8-33L4 37l33-3z" fill="currentColor"/></svg>Shape</button>
+        <button class="qbtn" id="bImage"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><circle cx="5.5" cy="6.5" r="1.3"/><path d="m2 12 4-4 3 3 2-2 3.5 3.5"/></svg>Image</button>
+        <button class="qbtn" id="bDoodle"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 13c2-1 2.5-5 5-5s2 3.5 4.5 3 2.5-3.5 3.5-4.5"/></svg>Doodle</button>
+        <button class="qbtn" id="bTimer"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="9" r="5.5"/><path d="M8 9V6.2M6.3 1.8h3.4M12.4 4.2l1-1"/></svg>Timer</button>
+      </div>
+      <div class="shapegrid" id="shapeGrid" hidden></div>
+      <div class="presets" id="timerGrid" hidden></div>
+      <input type="file" id="imgIn" accept="image/*" hidden>
+    </div>
 
-    <div class="card" id="noSel">
-      <h3>How it works</h3>
-      <ol class="howto">
-        <li><b>Add</b> a name, or tap one on the stage.</li>
-        <li>Press <b>Draw path</b> and sketch the route it should fly in on. It lands where it sits.</li>
-        <li>Slide its bar in the timeline to set <b>when</b> it goes.</li>
-        <li><b>Present</b> plays it full screen. Click or <span class="kbd">Space</span> to run it.</li>
-      </ol>
-      <span class="lbl">Stage colour</span>
+    <div class="card" id="slideCard">
+      <h3 id="slideTitle">Slide 1</h3>
+      <button class="magic" id="bAuto">✨ Animate this slide for me</button>
+      <p class="sub">One tap gives everything an entrance in reading order. Tap again for another style.</p>
+
+      <span class="lbl">How this slide arrives</span>
+      <div class="chips" id="cTrans"></div>
+      <p class="sub" id="transNote"></p>
+
+      <span class="lbl">Background</span>
       <div class="swatches" id="bgSw"></div>
-      <p class="oss">Free and open source. Built with <a href="https://konvajs.org" target="_blank" rel="noopener">Konva</a> (MIT), <a href="https://animejs.com" target="_blank" rel="noopener">Anime.js</a> (MIT) and <a href="https://github.com/catdad/canvas-confetti" target="_blank" rel="noopener">canvas-confetti</a> (ISC). No backend: your deck stays in this browser until you save or share it.</p>
+
+      <span class="lbl">Deck font</span>
+      <div class="chips" id="cDeckFont"></div>
+
+      <details class="more">
+        <summary>How it works</summary>
+        <ol class="howto">
+          <li><b>Add</b> text, a shape, an image, a doodle, or a countdown, timer or stopwatch.</li>
+          <li>Tap it, then pick how it <b>comes in</b>, what it does <b>while it's on</b>, and how it <b>leaves</b>.</li>
+          <li>Pick <b>Fly on path</b> and sketch any route with your finger or mouse.</li>
+          <li>Slide the bars in the timeline to set <b>when</b>. Add a <b>click-pause</b> so the slide waits for you.</li>
+          <li><b>Duplicate</b> a slide, move things on the copy, and <b>Magic Move</b> glides them there.</li>
+          <li><b>Present</b>: click or <span class="kbd">Space</span> to go on, <span class="kbd">←</span> to go back. Drag while presenting to draw a glowing pointer line. <span class="kbd">T</span> starts or pauses timers, <span class="kbd">R</span> restarts them.</li>
+        </ol>
+      </details>
+      <p class="oss">Free and open source. Built with <a href="https://konvajs.org" target="_blank" rel="noopener">Konva</a> (MIT), <a href="https://animejs.com" target="_blank" rel="noopener">Anime.js</a> (MIT), <a href="https://github.com/catdad/canvas-confetti" target="_blank" rel="noopener">canvas-confetti</a> (ISC) and <a href="https://sortablejs.github.io/Sortable/" target="_blank" rel="noopener">SortableJS</a> (MIT). No backend: your deck stays in this browser until you save or share it.</p>
+    </div>
+
+    <div class="card" id="doodleCard" hidden>
+      <h3>Doodle mode</h3>
+      <p class="sub" style="margin-top:0">Draw on the slide. Each stroke draws itself in, in the order you drew them, like a whiteboard video.</p>
+      <span class="lbl">Ink</span>
+      <div class="swatches" id="dColSw"></div>
+      <span class="lbl">Thickness</span>
+      <input type="range" id="dThick" min="2" max="40" value="8" aria-label="Thickness">
+      <div class="actions"><button class="btn primary" id="bDoodleDone">Done</button></div>
     </div>
 
     <div class="card" id="insp" hidden>
       <textarea id="fText" rows="2" aria-label="Text"></textarea>
-      <button class="drawbtn" id="bDraw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20c3-1 4-6 8-6s3 5 7 4"/><path d="M15.5 3.5l5 5L11 18l-5.5.5L6 13z"/></svg><span id="drawLab">Draw path</span></button>
-      <div class="subrow"><span id="pathInfo">No path yet</span><button class="link" id="bClearPath">Clear path</button></div>
-
-      <span class="lbl">Entrance</span>
-      <div class="chips" id="cEntrance"></div>
-
-      <span class="lbl">Motion feel</span>
-      <div class="chips" id="cEase"></div>
-
-      <span class="lbl">Timing</span>
-      <div class="two">
-        <label>Starts at (s)<input type="number" id="fAt" step="0.1" min="0" inputmode="decimal"></label>
-        <label>Lasts (s)<input type="number" id="fDur" step="0.1" min="0.2" inputmode="decimal"></label>
+      <div class="tabs" role="tablist">
+        <button data-tab="count" role="tab" hidden>Count</button>
+        <button data-tab="anim" class="on" role="tab">Animate</button>
+        <button data-tab="style" role="tab">Style</button>
       </div>
-      <label class="toggle" id="rotRow"><input type="checkbox" id="fRotate"> Tilt into the turns</label>
-
-      <span class="lbl">When it lands</span>
-      <div class="chips" id="cFx"></div>
-
-      <span class="lbl">Size</span>
-      <input type="range" id="fSize" min="20" max="240" aria-label="Size">
-
-      <span class="lbl">Colour</span>
-      <div class="swatches" id="colSw"></div>
-
+      <div id="tabCount" hidden></div>
+      <div id="tabAnim"></div>
+      <div id="tabStyle" hidden></div>
       <div class="actions">
-        <button class="btn" id="bPreview"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Preview</button>
+        <button class="btn" id="bPreview"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Play</button>
         <button class="btn" id="bDup">Duplicate</button>
+        <button class="btn" id="bFront" title="Bring to front">Front</button>
         <button class="btn danger" id="bDel">Delete</button>
       </div>
     </div>
@@ -240,31 +435,126 @@ body.presenting .frame{box-shadow:none;border-radius:0}
 <script src="https://cdn.jsdelivr.net/npm/konva@10.9.1/konva.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
 <script>
 (() => {
 "use strict";
 /* =====================================================================
-   Motion Studio: draw a route, and the text flies along it.
-   Deck data is plain JSON: every element keeps its landing spot (x, y),
-   its timing (at, dur, in seconds) and, for drawn routes, a list of
-   points relative to the landing spot (the last point is always [0,0]).
+   Motion Studio: a deck builder where you draw the motion.
+   Deck = plain JSON. Each slide holds elements; every element has a
+   landing spot (x, y) and three phases on the slide's timeline:
+     in  = how it comes in (incl. a drawn route, relative to its spot)
+     em  = what it does while it is on (once, or looping)
+     out = how it leaves
+   Times are in seconds. Slides can hold click-pauses ("stops").
    ===================================================================== */
 const W = 1600, H = 900;
-const FONT = '"Bricolage Grotesque", system-ui, sans-serif';
-const STORE = "motion-studio:deck:v1";
+const STORE = "motion-studio:deck:v2", STORE_V1 = "motion-studio:deck:v1";
 const $ = s => document.querySelector(s);
 
-const ENTRANCES = [["path","Fly on path"],["pop","Pop"],["slam","Slam"],["rise","Rise"],["fade","Fade"],["type","Typewriter"],["none","Always on"]];
-const EASES = [["easeInOutCubic","Smooth"],["easeOutExpo","Glide"],["easeOutBack","Overshoot"],["easeOutElastic(1, .55)","Elastic"],["easeOutBounce","Bounce"],["linear","Steady"]];
-const EFFECTS = [["none","None"],["sparks","Sparks"],["confetti","Confetti"],["ripple","Ripple"]];
-const COLOURS = ["#1d1b16","#ff4d2e","#2453ff","#0f9d6b","#ffb000","#b04bff","#e8308a","#ffffff"];
-const BGS = ["#ffffff","#fbf6ea","#eef3ff","#effaf3","#fff1f4","#fff8d9"];
-const ENTRANCE_EASE = {path:"easeInOutCubic",pop:"easeOutBack",slam:"easeOutExpo",rise:"easeOutExpo",fade:"easeInOutCubic",type:"linear"};
+const FONTS = {
+  modern: {l:"Modern",  fam:'"Bricolage Grotesque", system-ui, sans-serif', w:"800", probe:'800 40px "Bricolage Grotesque"'},
+  classic:{l:"Classic", fam:'"Fraunces", Georgia, serif',                     w:"700", probe:'700 40px "Fraunces"'},
+  tech:   {l:"Tech",    fam:'"Space Grotesk", system-ui, sans-serif',         w:"700", probe:'700 40px "Space Grotesk"'},
+  hand:   {l:"Hand",    fam:'"Caveat", "Comic Sans MS", cursive',             w:"700", probe:'700 40px "Caveat"'},
+  poster: {l:"Poster",  fam:'"Anton", Impact, sans-serif',                    w:"400", probe:'400 40px "Anton"'},
+};
+function starPath(n, R, r, cx = 50, cy = 50){
+  let d = "";
+  for (let i = 0; i < n*2; i++){
+    const a = (-90 + i*180/n) * Math.PI/180, rr = i % 2 ? r : R;
+    d += (i ? "L" : "M") + (cx + Math.cos(a)*rr).toFixed(1) + " " + (cy + Math.sin(a)*rr).toFixed(1);
+  }
+  return d + "Z";
+}
+const SHAPES = {
+  circle:  ["Circle",  "M50 0A50 50 0 1 1 50 100A50 50 0 1 1 50 0Z"],
+  square:  ["Square",  "M16 0H84Q100 0 100 16V84Q100 100 84 100H16Q0 100 0 84V16Q0 0 16 0Z"],
+  star:    ["Star",    starPath(5, 52, 22, 50, 54)],
+  heart:   ["Heart",   "M50 94C22 74 0 56 0 31C0 14 13 3 28 3C39 3 46 9 50 17C54 9 61 3 72 3C87 3 100 14 100 31C100 56 78 74 50 94Z"],
+  burst:   ["Burst",   starPath(14, 50, 38)],
+  triangle:["Triangle","M50 6L97 92H3Z"],
+  arrow:   ["Arrow",   "M0 36H56V12L100 50L56 88V64H0Z"],
+  bubble:  ["Speech",  "M12 6H88Q98 6 98 16V62Q98 72 88 72H46L24 95L28 72H12Q2 72 2 62V16Q2 6 12 6Z"],
+  blob:    ["Blob",    "M74 9C90 18 100 38 96 58C92 80 72 98 49 96C26 94 6 80 2 58C-2 36 12 14 32 6C46 0 60 2 74 9Z"],
+  ring:    ["Ring",    "M50 0A50 50 0 1 1 50 100A50 50 0 1 1 50 0ZM50 18A32 32 0 1 0 50 82A32 32 0 1 0 50 18Z"],
+};
 
-let deck = null, sel = null, mode = "edit";
-let tl = null, playing = false, lastMs = 0, totalMs = 6000;
-const clock = {v:0};
-const nodes = new Map();           // id -> {t, g, dot, poly, state, fullW, fullH}
+/* The three kinds of motion. l = label, e = default easing, d = default length (s). */
+const IN = {
+  path:  {l:"Fly on path", e:"easeInOutCubic", d:1.4},
+  pop:   {l:"Pop",        e:"easeOutBack",    d:.7},
+  slam:  {l:"Slam",       e:"easeOutExpo",    d:.55},
+  rise:  {l:"Rise",       e:"easeOutExpo",    d:.8},
+  fade:  {l:"Fade",       e:"easeInOutSine",  d:.8},
+  type:  {l:"Typewriter", e:"linear",         d:1.2, only:"text"},
+  decode:{l:"Decode",     e:"linear",         d:1.2, only:"text"},
+  draw:  {l:"Draw on",    e:"easeInOutSine",  d:1.2, only:"ink"},
+  drop:  {l:"Drop",       e:"easeOutBounce",  d:1},
+  zoom:  {l:"Zoom",       e:"easeOutExpo",    d:.8},
+  spin:  {l:"Spin in",    e:"easeOutBack",    d:1},
+  flip:  {l:"Flip",       e:"easeOutBack",    d:.7},
+  slide: {l:"Slide in",   e:"easeOutExpo",    d:.8},
+  glitch:{l:"Glitch",     e:"linear",         d:.7},
+  none:  {l:"Always on",  e:"linear",         d:.5},
+};
+const EM = {
+  none:{l:"Nothing"}, pulse:{l:"Pulse", d:.6}, heartbeat:{l:"Heartbeat", d:1}, shake:{l:"Shake", d:.6},
+  wobble:{l:"Wobble", d:.8}, hop:{l:"Hop", d:.6}, jelly:{l:"Jelly", d:.9}, spin:{l:"Spin", d:1},
+  float:{l:"Float", d:2.4, loop:1}, glow:{l:"Glow", d:1.4, loop:1}, rainbow:{l:"Rainbow", d:3, loop:1},
+};
+const OUT = {
+  none:{l:"Stays"}, fade:{l:"Fade out", e:"easeInOutSine", d:.6}, shrink:{l:"Shrink", e:"easeInBack", d:.6},
+  lift:{l:"Float away", e:"easeInCubic", d:.8}, fall:{l:"Fall", e:"easeInQuad", d:.9}, spinout:{l:"Spin away", e:"easeInBack", d:.8},
+  slideout:{l:"Slide out", e:"easeInExpo", d:.7}, burst:{l:"Burst", e:"easeOutExpo", d:.6}, glitchout:{l:"Glitch out", e:"linear", d:.6},
+};
+const LISTS = {in: IN, em: EM, out: OUT};
+const FAVS = {
+  in: {text:["path","pop","slam","rise","type","decode"], ink:["draw","path","pop","fade","zoom","rise"],
+       shape:["path","pop","slam","spin","drop","zoom"], image:["path","pop","zoom","rise","flip","fade"], counter:["pop","slam","zoom","rise","drop","fade"]},
+  em: ["none","pulse","shake","hop","float","glow"],
+  out:["none","fade","shrink","lift","fall","burst"],
+};
+const PH_LAB = {in:"Comes in", em:"While on", out:"Leaves"};
+const EASES = [["easeInOutCubic","Smooth"],["easeOutExpo","Glide"],["easeOutBack","Overshoot"],["easeOutElastic(1, .55)","Elastic"],["easeOutBounce","Bounce"],["linear","Steady"]];
+const EFFECTS = [["none","None"],["sparks","Sparks"],["confetti","Confetti"],["stars","Stars"],["fireworks","Fireworks"],["ripple","Ripple"]];
+const TRANS = [["none","Cut"],["fade","Fade"],["push","Push"],["zoom","Zoom"],["iris","Iris"],["magic","Magic Move"]];
+const TRANS_NOTE = {
+  none:"Straight cut, no transition.", fade:"The last slide dissolves into this one.", push:"This slide pushes the last one off to the left.",
+  zoom:"The last slide flies past the camera.", iris:"A circle opens from the middle to reveal this slide.",
+  magic:"Anything also on the last slide (same text or shape) glides from where it was to where it is here, at its \u201cComes in\u201d time. Everything else fades.",
+};
+const COLOURS = ["#1d1b16","#ff4d2e","#2453ff","#0f9d6b","#ffb000","#b04bff","#e8308a","#ffffff"];
+const BGS = ["#ffffff","#fbf6ea","#eef3ff","#effaf3","#fff1f4","#fff8d9","g:#fff1e6,#ffd6e0","g:#e0f0ff,#f3e8ff","g:#e9fbe5,#e0f4ff","#1d1b16","g:#0b1640,#3a1f7a"];
+const KINDS = ["text","shape","image","ink","counter"];
+/* Counters: countdown (discrete counts at a pace), timer (real-time clock down), stopwatch (clock up). */
+const CNT_DEF = {mode: "countdown", from: 10, to: 1, step: 1, pace: 1, fmt: "num", endText: "GO!", tick: "pop", fx: "confetti",
+  dur: 60, warn: 10, warnOn: true, warnColor: "#ff4d2e", prec: 0, cap: 0, start: "auto", sound: true, ring: false};
+const CNT_MODES = [["countdown","Countdown"],["timer","Timer"],["stopwatch","Stopwatch"]];
+const CNT_TICKS = [["none","Nothing"],["pop","Pop"],["flip","Flip"],["slide","Drop in"],["punch","Punch"]];
+const CNT_PRESETS = [
+  ["10 → 1, GO!", "Classic countdown", {mode: "countdown", from: 10, to: 1, step: 1, pace: 1, endText: "GO!", tick: "pop", fx: "confetti"}],
+  ["3 · 2 · 1", "Big, punchy, fireworks", {mode: "countdown", from: 3, to: 1, step: 1, pace: 1, endText: "Go!", tick: "punch", fx: "fireworks"}],
+  ["Roll up 0 → 100", "For a big number reveal", {mode: "countdown", from: 0, to: 100, step: 1, pace: .03, endText: "", tick: "none", fx: "sparks", sound: false}],
+  ["Timer 1:00", "With a draining ring", {mode: "timer", dur: 60, ring: true, endText: "Time's up!", fx: "none"}],
+  ["Timer 5:00", "For activities", {mode: "timer", dur: 300, ring: true, endText: "Time's up!", fx: "none"}],
+  ["Stopwatch", "Counts up in tenths", {mode: "stopwatch", prec: 1, cap: 0, endText: "", fx: "none", sound: false, tick: "none"}],
+];
+const MORPH = .9;
+const GLYPHS = "▓▒░#%&@$*+=<>/\\01ΔΣΩ";
+
+/* ---------------- state ---------------- */
+let deck = null, si = 0, sel = null, mode = "edit", tab = "anim", openPh = "in";
+const moreOpen = {in:false, em:false, out:false};
+let fineOpen = false;
+let T = null;               // timeline time (s); null = "pose": everything sits at its spot
+let L = 0;                  // loop clock: keeps ticking while a presented slide waits for a click
+let playing = false, playTarget = 0, raf = 0, lastFrame = 0, poseTimer = 0;
+let morphs = null;          // Magic Move: element id -> where it was on the previous slide
+let trAnim = null;          // running slide transition
+const nodes = new Map();    // element id -> {k, g, dot, poly, base, fullW, fullH, inkLen, h}
+const thumbs = {};          // slide id -> data URL
+const imgCache = new Map();
 
 /* ---------------- small helpers ---------------- */
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -272,33 +562,244 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const dist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
 const smoothstep = (a, b, x) => { const t = clamp((x-a)/(b-a), 0, 1); return t*t*(3-2*t); };
 const r1 = v => Math.round(v*10)/10;
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function isLight(hex){ const n = parseInt(hex.slice(1), 16); const r=n>>16&255, g=n>>8&255, b=n&255; return (0.299*r+0.587*g+0.114*b) > 170; }
-function toast(msg, ms=2600){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"), ms); }
-function hint(msg){ const h=$("#hint"); if(msg){ h.textContent=msg; h.classList.add("show"); } else h.classList.remove("show"); }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const okHex = c => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
+const okBg = b => typeof b === "string" && (/^#[0-9a-f]{6}$/i.test(b) || /^g:#[0-9a-f]{6},#[0-9a-f]{6}$/i.test(b));
+const bgFirst = b => b.startsWith("g:") ? b.slice(2, 9) : b;
+const num = (v, d, a, b) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : d; };
+function isLight(hex){ if (!okHex(hex)) return true; const n = parseInt(hex.slice(1), 16); return (0.299*(n>>16&255) + 0.587*(n>>8&255) + 0.114*(n&255)) > 170; }
+function mixHex(a, b, k){
+  if (!okHex(a) || !okHex(b)) return b;
+  const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16);
+  const ch = s => Math.round(((x>>s)&255) + (((y>>s)&255) - ((x>>s)&255)) * k);
+  return "#" + ((1<<24) + (ch(16)<<16) + (ch(8)<<8) + ch(0)).toString(16).slice(1);
+}
+function rnd(a, b){ let h = (Math.imul(a|0, 374761393) + Math.imul(b|0, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function hashStr(s){ let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h | 0; }
+function toast(msg, ms = 2800){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), ms); }
+function hint(msg){ const h = $("#hint"); if (msg){ h.textContent = msg; h.classList.add("show"); } else h.classList.remove("show"); }
 
-function newEl(o={}){
-  const e = Object.assign({id:uid(), text:"New text", x:W/2, y:H/2, size:84, color:"#1d1b16",
-    entrance:"pop", ease:"easeOutBack", at:0, dur:0.8, rotate:true, effect:"sparks", path:null}, o);
-  if (!e.id) e.id = uid();
-  if (e.entrance === "path" && !(e.path && e.path.length > 1)) e.entrance = "pop";
+const easeCache = {};
+function E(name){
+  if (easeCache[name]) return easeCache[name];
+  const m = /^(\w+)(?:\((.*)\))?$/.exec(String(name)) || [];
+  const f = (anime.penner && anime.penner[m[1]]) || anime.penner.linear;
+  const args = m[2] ? m[2].split(",").map(Number) : [];
+  return easeCache[name] = f.apply(null, args);
+}
+
+/* ---------------- the deck model ---------------- */
+const slide = () => deck.slides[si];
+const cur = () => (sel && slide().els.find(e => e.id === sel)) || null;
+
+function newEl(o = {}){
+  const e = Object.assign({id: uid(), kind: "text", text: "New text", font: deck ? deck.font : "modern", x: W/2, y: H/2, size: 84,
+    color: "#1d1b16", shape: "star", src: null, points: null, w0: 100, h0: 100, ar: 1, thick: 8, path: null, rotate: true}, o);
+  e.in  = Object.assign({type: "pop",  at: 0, dur: .7, ease: "easeOutBack", fx: "none"}, o.in || {});
+  e.em  = Object.assign({type: "none", at: 1, dur: .6, loop: false}, o.em || {});
+  e.out = Object.assign({type: "none", at: 3, dur: .6}, o.out || {});
   return e;
 }
-const cur = () => deck.elements.find(e => e.id === sel) || null;
+function normEl(o){
+  if (!o || typeof o !== "object") return null;
+  const e = newEl(o);
+  e.id = typeof e.id === "string" && e.id ? e.id.slice(0, 20) : uid();
+  if (!KINDS.includes(e.kind)) e.kind = "text";
+  e.text = String(e.text ?? "").slice(0, 400);
+  if (!FONTS[e.font]) e.font = "modern";
+  if (!SHAPES[e.shape]) e.shape = "star";
+  if (!okHex(e.color)) e.color = "#1d1b16";
+  e.x = num(e.x, W/2, -2000, 3600); e.y = num(e.y, H/2, -2000, 2900);
+  e.size = num(e.size, 84, 8, 2400); e.thick = num(e.thick, 8, 1, 80);
+  e.w0 = num(e.w0, 100, 1, 4000); e.h0 = num(e.h0, 100, 1, 4000); e.ar = num(e.ar, 1, .05, 20);
+  e.rotate = e.rotate !== false;
+  if (e.kind === "image" && !(typeof e.src === "string" && e.src.startsWith("data:image/"))) return null;
+  if (e.kind === "ink"){
+    if (!Array.isArray(e.points) || e.points.length < 2) return null;
+    e.points = e.points.filter(p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)).slice(0, 4000);
+    if (e.points.length < 2) return null;
+  } else e.points = null;
+  e.path = Array.isArray(e.path) ? e.path.filter(p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)).slice(0, 2000) : null;
+  if (e.path && e.path.length < 2) e.path = null;
+  if (!IN[e.in.type]) e.in.type = "pop";
+  if (IN[e.in.type].only && IN[e.in.type].only !== e.kind) e.in.type = e.kind === "ink" ? "draw" : "fade";
+  if (e.in.type === "path" && !e.path) e.in.type = "pop";
+  if (!EM[e.em.type]) e.em.type = "none";
+  if (!OUT[e.out.type]) e.out.type = "none";
+  if (!EFFECTS.some(f => f[0] === e.in.fx)) e.in.fx = "none";
+  if (typeof e.in.ease !== "string" || !/^[\w(). ,-]+$/.test(e.in.ease)) e.in.ease = IN[e.in.type].e;
+  for (const ph of ["in","em","out"]){ e[ph].at = num(e[ph].at, 0, 0, 120); e[ph].dur = num(e[ph].dur, .6, .1, 60); }
+  e.em.loop = !!e.em.loop;
+  if (e.kind === "counter") e.cnt = normCnt(e.cnt); else delete e.cnt;
+  return e;
+}
+function normCnt(o){
+  const c = Object.assign({}, CNT_DEF, o && typeof o === "object" ? o : {});
+  if (!CNT_MODES.some(m => m[0] === c.mode)) c.mode = "countdown";
+  if (!CNT_TICKS.some(m => m[0] === c.tick)) c.tick = "pop";
+  if (!EFFECTS.some(f => f[0] === c.fx)) c.fx = "none";
+  c.fmt = c.fmt === "clock" ? "clock" : "num";
+  c.start = c.start === "manual" ? "manual" : "auto";
+  c.from = num(c.from, 10, -99999, 99999); c.to = num(c.to, 1, -99999, 99999); c.step = num(c.step, 1, .01, 99999);
+  c.pace = num(c.pace, 1, .02, 60); c.dur = num(c.dur, 60, 1, 86400); c.warn = num(c.warn, 10, 0, 3600);
+  c.prec = Math.round(num(c.prec, 0, 0, 2)); c.cap = num(c.cap, 0, 0, 86400);
+  c.endText = String(c.endText ?? "").slice(0, 40);
+  if (!okHex(c.warnColor)) c.warnColor = "#ff4d2e";
+  c.warnOn = !!c.warnOn; c.sound = !!c.sound; c.ring = !!c.ring;
+  return c;
+}
+function newSlide(o = {}){
+  const s = {id: uid(), bg: "#ffffff", trans: "fade", stops: [], els: []};
+  Object.assign(s, o);
+  if (typeof s.id !== "string" || !s.id) s.id = uid();
+  if (!okBg(s.bg)) s.bg = "#ffffff";
+  if (!TRANS.some(t => t[0] === s.trans)) s.trans = "fade";
+  s.stops = Array.isArray(s.stops) ? s.stops.map(Number).filter(Number.isFinite).map(v => clamp(r1(v), 0, 120)).sort((a, b) => a - b).slice(0, 40) : [];
+  s.els = Array.isArray(s.els) ? s.els.map(normEl).filter(Boolean) : [];
+  return s;
+}
+function normDeck(d){
+  if (!d || typeof d !== "object") throw new Error("Not a Motion Studio deck");
+  if (!Array.isArray(d.slides)){                      // v1 prototype: one slide of text
+    if (!Array.isArray(d.elements)) throw new Error("Not a Motion Studio deck");
+    d = {slides: [{bg: d.bg, trans: "none", els: d.elements.map(e => Object.assign({}, e, {kind: "text",
+      in: {type: e.entrance, at: e.at, dur: e.dur, ease: e.ease, fx: e.effect}}))}]};
+  }
+  const out = {app: "motion-studio", v: 2, font: FONTS[d.font] ? d.font : "modern", slides: []};
+  const prev = deck; deck = out;                         // newEl reads deck.font
+  try { out.slides = d.slides.slice(0, 200).map(newSlide); } finally { deck = prev; }
+  if (!out.slides.length) out.slides.push(newSlide());
+  const seen = new Set();                                 // ids must be unique across the deck
+  out.slides.forEach(s => { if (seen.has(s.id)) s.id = uid(); seen.add(s.id); s.els.forEach(e => { if (seen.has(e.id)) e.id = uid(); seen.add(e.id); }); });
+  return out;
+}
+
+/* timing helpers */
+const inEnd = el => el.in.type === "none" ? 0 : el.in.at + el.in.dur;
+const emEnd = el => el.em.type === "none" ? 0 : el.em.at + el.em.dur;
+/* A loop never "finishes", so it doesn't hold the slide up: the slide is done once its last one-off motion ends. */
+function phaseEnd(el){ let e = inEnd(el); e = Math.max(e, el.em.loop ? (el.em.type === "none" ? 0 : el.em.at) : emEnd(el)); if (el.out.type !== "none") e = Math.max(e, el.out.at + el.out.dur); return e; }
+function slideEnd(s = slide()){ let e = 0; s.els.forEach(el => e = Math.max(e, phaseEnd(el))); return e; }
+const tlLen = () => { let e = slideEnd(); slide().els.forEach(el => e = Math.max(e, emEnd(el))); return Math.max(4, Math.ceil(Math.max(e, ...slide().stops) + 1)); };
+
+/* ---------------- counters ---------------- */
+const pad2 = v => String(v).padStart(2, "0");
+function clock(sec, prec = 0){
+  sec = Math.max(0, sec);
+  const whole = Math.floor(sec + 1e-9), h = Math.floor(whole / 3600), m = Math.floor(whole % 3600 / 60), s2 = whole % 60;
+  let out = (h ? h + ":" + pad2(m) : m) + ":" + pad2(s2);
+  if (prec) out += "." + String(Math.floor((sec - whole) * 10**prec + 1e-6)).padStart(prec, "0").slice(0, prec);
+  return out;
+}
+function decimals(c){ return Math.min(2, Math.max(...[c.from, c.to, c.step].map(v => { const t = String(v).split(".")[1]; return t ? t.length : 0; }))); }
+function fmtV(c, v){
+  if (c.fmt === "clock") return clock(Math.abs(v));
+  const t = v.toFixed(decimals(c));
+  return /^-0(\.0+)?$/.test(t) ? t.slice(1) : t;
+}
+function cdSteps(c){ return Math.ceil(Math.abs(c.to - c.from) / c.step - 1e-9); }
+function counterDur(el){
+  const c = el.cnt;
+  if (c.mode === "countdown") return (cdSteps(c) + (c.endText ? 1 : 0)) * c.pace;
+  if (c.mode === "timer") return c.dur;
+  return c.cap || Infinity;
+}
+function fmtDur(d){ return !isFinite(d) ? "∞" : d < 60 ? r1(d) + "s" : clock(d); }
+function counterSummary(el){
+  const c = el.cnt;
+  let t;
+  if (c.mode === "countdown"){
+    const n = cdSteps(c);
+    t = `Counts ${fmtV(c, c.from)} → ${fmtV(c, c.to)}${c.step !== 1 ? ` in steps of ${c.step}` : ""}, one every ${c.pace}s` + (c.endText ? `, then “${c.endText}”` : "") + `. ${n + 1} counts, ${fmtDur(counterDur(el))} in all.`;
+  } else if (c.mode === "timer") t = `Counts down ${clock(c.dur)} in real time.` + (c.warnOn && c.warn ? ` Changes colour for the last ${c.warn}s.` : "") + (c.endText ? ` Then “${c.endText}”.` : "");
+  else t = `Counts up from ${clock(0, c.prec)}` + (c.cap ? ` and stops at ${clock(c.cap, c.prec)}.` : " until you move on.");
+  return t + (c.start === "manual" ? " While presenting it waits for ▶ Start (or T)." : " Starts as soon as it lands.");
+}
+function counterLabels(el, numbersOnly){
+  const c = el.cnt, out = [];
+  if (c.mode === "countdown"){ out.push(fmtV(c, c.from), fmtV(c, c.to)); if (!numbersOnly && c.endText) out.push(c.endText); }
+  else if (c.mode === "timer"){ out.push(clock(c.dur, c.prec)); if (!numbersOnly && c.endText) out.push(c.endText); }
+  else out.push(clock(c.cap || 599, c.prec));
+  return out;
+}
+/* What a counter shows. e = seconds since it started counting (negative: not yet). */
+function counterAt(el, n, t){
+  const c = el.cnt, r = n.run;
+  let e = -1;
+  if (t !== null && !(mode === "present" && c.start === "manual" && !r.started)) e = (r.paused ? r.pausedAt : L) - r.acc - inEnd(el);
+  if (c.mode === "countdown"){
+    const nS = cdSteps(c), dir = c.to >= c.from ? 1 : -1, doneAt = (nS + (c.endText ? 1 : 0)) * c.pace || 1;
+    if (e < 0) return {label: fmtV(c, c.from), frac: 1, k: -1, done: false, kf: null};
+    const k = Math.floor(e / c.pace + 1e-9), kf = (e - k*c.pace) / c.pace;
+    if (k > nS) return {label: c.endText || fmtV(c, c.to), frac: 0, k: nS + 1, done: true, kf: k === nS + 1 ? kf : null};
+    const v = k >= nS ? c.to : c.from + dir*k*c.step;
+    return {label: fmtV(c, v), frac: 1 - Math.min(1, e / doneAt), k, done: !c.endText && k >= nS, kf: k === 0 && e > c.pace ? null : kf};
+  }
+  if (c.mode === "timer"){
+    const total = c.dur + r.bonus;
+    if (e < 0) return {label: clock(total, c.prec), frac: 1, k: -1, done: false, kf: null};
+    const rem = Math.max(0, total - e);
+    if (rem <= 0) return {label: c.endText || clock(0, c.prec), frac: 0, k: 0, done: true, kf: e - total < c.pace ? (e - total) : null, warn: c.warnOn && c.warn > 0};
+    const warn = c.warnOn && rem <= c.warn;
+    return {label: clock(c.prec ? rem : Math.ceil(rem - 1e-9), c.prec), frac: rem / total, k: Math.ceil(rem - 1e-9), done: false, warn, kf: warn ? Math.ceil(rem - 1e-9) - rem : null};
+  }
+  if (e < 0) return {label: clock(0, c.prec), frac: 0, k: -1, done: false, kf: null};
+  const v = c.cap ? Math.min(e, c.cap) : e;
+  return {label: clock(v, c.prec), frac: c.cap ? v / c.cap : (v % 60) / 60, k: Math.floor(v), done: !!c.cap && e >= c.cap, kf: null};
+}
+function counterScene(ctx, shape){
+  const c = ctx._context, w = shape.width(), h = shape.height(), fs = shape.getAttr("fs");
+  const fill = shape.fill();
+  if (shape.getAttr("ring")){
+    const lw = Math.max(5, fs * .085), rr = Math.min(w, h) / 2 - lw / 2 - 2, f = clamp(shape.getAttr("frac") || 0, 0, 1);
+    c.lineWidth = lw; c.lineCap = "round";
+    c.beginPath(); c.arc(w/2, h/2, rr, 0, Math.PI*2); c.strokeStyle = "rgba(128,120,104,.18)"; c.stroke();
+    if (f > 0){ c.beginPath(); c.arc(w/2, h/2, rr, -Math.PI/2, -Math.PI/2 + Math.PI*2*f); c.strokeStyle = fill; c.stroke(); }
+  }
+  c.font = shape.getAttr("ff"); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = fill;
+  c.fillText(shape.getAttr("label") || "", w/2, h/2 + fs*.04);
+}
+function counterHit(ctx, shape){ ctx.beginPath(); ctx.rect(0, 0, shape.width(), shape.height()); ctx.closePath(); ctx.fillStrokeShape(shape); }
+const measureCtx = document.createElement("canvas").getContext("2d");
+
+/* sound, made on the spot with Web Audio (no files) */
+let actx = null;
+function wakeAudio(){ try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume().catch(() => {}); } catch (_) {} }
+document.addEventListener("pointerdown", wakeAudio, true);
+document.addEventListener("keydown", wakeAudio, true);
+function beep(f = 880, d = .09, v = .16, when = 0){
+  if (!actx || actx.state !== "running") return;
+  const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + when;
+  o.type = "sine"; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+  o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + d + .03);
+}
+const chime = () => [660, 880, 1320].forEach((f, i) => beep(f, .4, .18, i * .12));
+function counterEvents(el, n, c, live){
+  const r = n.run, C = el.cnt;
+  if (live && r.lastK !== null && c.k !== r.lastK && !c.done && C.sound){
+    if (C.mode === "countdown" && C.pace >= .3 && c.k >= 0) beep(c.k === cdSteps(C) ? 1046 : 784);
+    if (C.mode === "timer" && c.warn) beep(880, .06);
+  }
+  if (live && r.lastK !== null && c.done && !r.done){ if (C.fx !== "none") fire(el, C.fx); if (C.sound) chime(); }
+  const flip = r.done !== c.done;
+  r.lastK = c.k; r.done = c.done;
+  if (flip && mode === "present") updateCtl();
+}
 
 /* ---------------- geometry: smooth a drawn route ---------------- */
 function rdp(pts, eps){
   if (pts.length < 3) return pts.slice();
-  const a = pts[0], b = pts[pts.length-1], dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx, dy) || 1;
+  const a = pts[0], b = pts[pts.length-1], dx = b[0]-a[0], dy = b[1]-a[1], Ln = Math.hypot(dx, dy) || 1;
   let dmax = 0, idx = 0;
   for (let i = 1; i < pts.length-1; i++){
-    const d = Math.abs(dy*pts[i][0] - dx*pts[i][1] + b[0]*a[1] - b[1]*a[0]) / L;
+    const d = Math.abs(dy*pts[i][0] - dx*pts[i][1] + b[0]*a[1] - b[1]*a[0]) / Ln;
     if (d > dmax){ dmax = d; idx = i; }
   }
   if (dmax > eps){ const l = rdp(pts.slice(0, idx+1), eps), r = rdp(pts.slice(idx), eps); return l.slice(0, -1).concat(r); }
   return [a, b];
 }
-function catmull(pts, steps=14){
+function catmull(pts, steps = 14){
   const n = pts.length; if (n < 2) return pts.map(p => p.slice());
   const out = [];
   for (let i = 0; i < n-1; i++){
@@ -317,11 +818,10 @@ function measure(pts){
   for (let i = 1; i < pts.length; i++) cum.push(cum[i-1] + dist(pts[i], pts[i-1]));
   return {pts, cum, len: cum[cum.length-1]};
 }
-/* Point at progress p (0..1). Overshoot easings can push p past 1, so we
-   keep going along the last direction and the text sails past its spot. */
+/* Point at progress p (0..1). Overshoot easings push p past 1, so the text sails past its spot along the last heading. */
 function pointAt(poly, p){
   const {pts, cum, len} = poly, n = pts.length;
-  if (n < 2 || len === 0) return {x:pts[0][0], y:pts[0][1], tilt:0};
+  if (n < 2 || len === 0) return {x: pts[0][0], y: pts[0][1], tilt: 0};
   let x, y, ang;
   if (p >= 1 || p <= 0){
     const end = p >= 1, a = end ? pts[n-2] : pts[0], b = end ? pts[n-1] : pts[1];
@@ -335,10 +835,7 @@ function pointAt(poly, p){
     x = a[0] + (b[0]-a[0])*t; y = a[1] + (b[1]-a[1])*t;
     ang = Math.atan2(b[1]-a[1], b[0]-a[0]);
   }
-  // Keep text readable: fold the heading into -90..90 and fade the tilt out
-  // as the route turns vertical, so there is never a sudden flip.
-  let deg = ang * 180 / Math.PI;
-  const folded = ((deg + 90) % 180 + 180) % 180 - 90;
+  const deg = ang * 180 / Math.PI, folded = ((deg + 90) % 180 + 180) % 180 - 90;
   return {x, y, tilt: folded * Math.abs(Math.cos(ang))};
 }
 function trimEnd(poly, cut){
@@ -349,256 +846,563 @@ function trimEnd(poly, cut){
   }
   return out;
 }
+/* A swooping route in from the nearest edge, for "Auto path". */
+function autoPath(el){
+  const d = [el.x, W - el.x, H - el.y, el.y];
+  let i = d.indexOf(Math.min(...d));
+  if (Math.random() < .35) i = 2;
+  const j = (Math.random() - .5);
+  const S = [[-280, el.y + j*500], [W + 280, el.y + j*500], [el.x + j*800, H + 240], [el.x + j*800, -240]][i];
+  const dx = el.x - S[0], dy = el.y - S[1], len = Math.hypot(dx, dy) || 1, nx = -dy/len, ny = dx/len, sg = Math.random() < .5 ? -1 : 1;
+  const P = (f, off) => [S[0] + dx*f + nx*off*len*sg, S[1] + dy*f + ny*off*len*sg];
+  return [S, P(.35, .26), P(.74, -.1), [el.x, el.y]].map(p => [Math.round(p[0] - el.x), Math.round(p[1] - el.y)]);
+}
 
 /* ---------------- Konva stage ---------------- */
-const stage = new Konva.Stage({container:"stage", width:W, height:H});
+const stage = new Konva.Stage({container: "stage", width: W, height: H});
 let scale = 1;
-const bgLayer = new Konva.Layer();
-const bgRect = new Konva.Rect({x:0, y:0, width:W, height:H, fill:"#ffffff"});
-const grid = new Konva.Shape({listening:false, sceneFunc(ctx){
-  ctx.fillStyle = "rgba(29,27,22,.13)";
+const bgLayer = new Konva.Layer({listening: true});
+const bgRect = new Konva.Rect({x: 0, y: 0, width: W, height: H, fill: "#ffffff"});
+let gridDark = true;
+const grid = new Konva.Shape({listening: false, sceneFunc(ctx){
+  ctx.fillStyle = gridDark ? "rgba(29,27,22,.13)" : "rgba(255,255,255,.16)";
   for (let x = 50; x < W; x += 50) for (let y = 50; y < H; y += 50){ ctx.beginPath(); ctx.arc(x, y, 1.6, 0, Math.PI*2); ctx.fill(); }
 }});
 bgLayer.add(bgRect, grid);
-const guideLayer = new Konva.Layer({listening:false});
+const guideLayer = new Konva.Layer({listening: false});
 const mainLayer = new Konva.Layer();
-const fxLayer = new Konva.Layer({listening:false});
-const drawLayer = new Konva.Layer({listening:false});
-const ink = new Konva.Line({stroke:"#2453ff", strokeWidth:7, lineCap:"round", lineJoin:"round", visible:false, opacity:.9});
+const fxLayer = new Konva.Layer({listening: false});
+const drawLayer = new Konva.Layer({listening: false});   // live ink while drawing, and the presenter's pointer lines
+const laserLayer = drawLayer;
+const ink = new Konva.Line({stroke: "#2453ff", strokeWidth: 7, lineCap: "round", lineJoin: "round", visible: false, opacity: .9});
 drawLayer.add(ink);
-const tr = new Konva.Transformer({rotateEnabled:false, keepRatio:true, enabledAnchors:["top-left","top-right","bottom-left","bottom-right"],
-  borderStroke:"#2453ff", borderStrokeWidth:2, anchorStroke:"#2453ff", anchorFill:"#fff", anchorSize:13, anchorCornerRadius:7, padding:10,
-  boundBoxFunc:(o, n) => (n.width < 30 ? o : n)});
+const tr = new Konva.Transformer({rotateEnabled: false, keepRatio: true, enabledAnchors: ["top-left","top-right","bottom-left","bottom-right"],
+  borderStroke: "#2453ff", borderStrokeWidth: 2, anchorStroke: "#2453ff", anchorFill: "#fff", anchorSize: 13, anchorCornerRadius: 7, padding: 10,
+  boundBoxFunc: (o, n) => (Math.abs(n.width) < 24 ? o : n)});
 mainLayer.add(tr);
 stage.add(bgLayer, guideLayer, mainLayer, fxLayer, drawLayer);
 
-const fxCanvas = $("#fx");
-const burst = confetti.create(fxCanvas, {resize:true, useWorker:false});
+const burst = confetti.create($("#fx"), {resize: true, useWorker: false});
 
 function fit(){
   const wrap = $("#stagewrap").getBoundingClientRect();
+  if (!wrap.width || !wrap.height) return;
   const s = Math.max(0.05, Math.min(wrap.width / W, wrap.height / H));
   scale = s;
-  stage.width(Math.round(W*s)); stage.height(Math.round(H*s)); stage.scale({x:s, y:s});
+  stage.width(Math.round(W*s)); stage.height(Math.round(H*s)); stage.scale({x: s, y: s});
   $("#frame").style.width = Math.round(W*s) + "px"; $("#frame").style.height = Math.round(H*s) + "px";
   stage.batchDraw();
 }
 new ResizeObserver(fit).observe($("#stagewrap"));
 
+/* ---------------- images ---------------- */
+function imgFor(src, onReady){
+  let c = imgCache.get(src);
+  if (!c){
+    c = {img: new Image(), ready: false, wait: []};
+    c.img.onload = () => { c.ready = true; c.wait.splice(0).forEach(f => f()); };
+    c.img.src = src;
+    imgCache.set(src, c);
+  }
+  if (!c.ready && onReady) c.wait.push(onReady);
+  return c;
+}
+
 /* ---------------- nodes ---------------- */
+function applyBg(){
+  const b = slide().bg;
+  if (b.startsWith("g:")){
+    const [c1, c2] = b.slice(2).split(",");
+    bgRect.fillPriority("linear-gradient");
+    bgRect.setAttrs({fillLinearGradientStartPoint: {x: 0, y: 0}, fillLinearGradientEndPoint: {x: W, y: H}, fillLinearGradientColorStops: [0, c1, 1, c2]});
+  } else { bgRect.fillPriority("color"); bgRect.fill(b); }
+  gridDark = isLight(bgFirst(b));
+  document.documentElement.style.setProperty("--deckbg", bgFirst(b));
+  bgLayer.batchDraw();
+}
 function buildNodes(){
-  nodes.forEach(n => { n.t.destroy(); n.g.destroy(); n.dot.destroy(); });
+  nodes.forEach(n => { n.k.destroy(); n.g.destroy(); n.dot.destroy(); });
   nodes.clear();
-  deck.elements.forEach(makeNode);
+  tr.nodes([]);
+  slide().els.forEach(makeNode);
   tr.moveToTop();
-  bgRect.fill(deck.bg);
-  document.documentElement.style.setProperty("--deckbg", deck.bg);
+  applyBg();
 }
 function makeNode(el){
-  const t = new Konva.Text({fontFamily:FONT, fontStyle:"800", lineHeight:1.05, align:"center", draggable: mode === "edit", name:"el"});
-  const g = new Konva.Arrow({points:[], strokeWidth:4, dash:[14,12], lineCap:"round", lineJoin:"round", pointerLength:20, pointerWidth:20});
-  const dot = new Konva.Circle({radius:9, fill:"#fff", strokeWidth:4});
-  guideLayer.add(g, dot); mainLayer.add(t);
-  const n = {t, g, dot, poly:null, state:{p:1}, fullW:0, fullH:0};
+  const common = {draggable: mode === "edit", name: "el"};
+  let k;
+  if (el.kind === "text") k = new Konva.Text(Object.assign(common, {lineHeight: 1.05, align: "center"}));
+  else if (el.kind === "shape") k = new Konva.Path(Object.assign(common, {offsetX: 50, offsetY: 50}));
+  else if (el.kind === "image") k = new Konva.Image(Object.assign(common, {image: imgFor(el.src, () => { if (nodes.get(el.id)){ syncNode(el); render(); queueThumb(); } }).img}));
+  else if (el.kind === "counter") k = new Konva.Shape(Object.assign(common, {sceneFunc: counterScene, hitFunc: counterHit}));
+  else k = new Konva.Line(Object.assign(common, {lineCap: "round", lineJoin: "round", tension: .4}));
+  const g = new Konva.Arrow({points: [], strokeWidth: 4, dash: [14,12], lineCap: "round", lineJoin: "round", pointerLength: 20, pointerWidth: 20});
+  const dot = new Konva.Circle({radius: 9, fill: "#fff", strokeWidth: 4});
+  guideLayer.add(g, dot); mainLayer.add(k);
+  const n = {k, g, dot, poly: null, base: 1, fullW: 0, fullH: 0, inkLen: 0, h: hashStr(el.id),
+    run: {started: false, paused: false, pausedAt: 0, acc: 0, bonus: 0, lastK: null, done: false}};
   nodes.set(el.id, n);
-  t.on("pointerdown", () => { if (mode === "edit") select(el.id); });
-  t.on("dragstart", () => { select(el.id); seekTo(totalMs); });
-  t.on("dragmove", () => { el.x = Math.round(t.x()); el.y = Math.round(t.y()); syncGuide(el); });
-  t.on("dragend", save);
-  t.on("transformend", () => { el.size = clamp(Math.round(el.size * t.scaleX()), 12, 400); t.scale({x:1, y:1}); syncNode(el); fillInspector(); save(); });
-  t.on("dblclick dbltap", () => { const f = $("#fText"); f.focus(); f.select(); });
+  k.on("pointerdown", () => { if (mode === "edit") select(el.id); });
+  k.on("dragstart", () => { select(el.id); setPose(); });
+  k.on("dragmove", () => { el.x = Math.round(k.x()); el.y = Math.round(k.y()); syncGuide(el); });
+  k.on("dragend", save);
+  k.on("transformend", () => {
+    const f = Math.abs(k.scaleX()) / (n.base || 1);
+    el.size = clamp(Math.round(el.size * f), el.kind === "text" || el.kind === "counter" ? 12 : 20, el.kind === "text" ? 400 : el.kind === "counter" ? 900 : 2400);
+    syncNode(el); render(); fillInspector(); save();
+  });
+  k.on("dblclick dbltap", () => { if (el.kind === "text"){ const f = $("#fText"); f.focus(); f.select(); } });
   syncNode(el);
 }
 function syncNode(el){
   const n = nodes.get(el.id); if (!n) return;
-  n.t.setAttrs({text: el.text, fontSize: el.size, fill: el.color, x: el.x, y: el.y, opacity: 1, scaleX: 1, scaleY: 1, rotation: 0});
-  n.t.shadowEnabled(isLight(el.color) && isLight(deck.bg));
-  n.t.setAttrs({shadowColor:"rgba(0,0,0,.35)", shadowBlur:6, shadowOffsetY:2});
-  n.fullW = n.t.width(); n.fullH = n.t.height();
-  n.t.offsetX(n.fullW / 2); n.t.offsetY(n.fullH / 2);
+  const k = n.k;
+  k.setAttrs({x: el.x, y: el.y, opacity: 1, rotation: 0, skewX: 0});
+  if (el.kind === "text"){
+    const F = FONTS[el.font] || FONTS.modern;
+    k.setAttrs({text: el.text || " ", fontSize: el.size, fontFamily: F.fam, fontStyle: F.w, fill: el.color, scaleX: 1, scaleY: 1});
+    n.base = 1; n.fullW = k.width(); n.fullH = k.height();
+    k.offsetX(n.fullW / 2); k.offsetY(n.fullH / 2);
+  } else if (el.kind === "shape"){
+    k.setAttrs({data: SHAPES[el.shape][1], fill: el.color});
+    n.base = el.size / 100; n.fullW = n.fullH = el.size;
+  } else if (el.kind === "image"){
+    const c = imgFor(el.src);
+    if (c.ready && c.img.naturalWidth){ el.ar = c.img.naturalHeight / c.img.naturalWidth; }
+    k.setAttrs({width: 100, height: 100 * el.ar, offsetX: 50, offsetY: 50 * el.ar});
+    n.base = el.size / 100; n.fullW = el.size; n.fullH = el.size * el.ar;
+  } else if (el.kind === "counter"){
+    const F = FONTS[el.font] || FONTS.modern, font = `${F.w} ${el.size}px ${F.fam}`;
+    measureCtx.font = font;
+    const wOf = list => Math.max(...list.map(t => measureCtx.measureText(t).width), el.size * .6);
+    let w = wOf(counterLabels(el)) + el.size * .3, h = el.size * 1.25;
+    if (el.cnt.ring){ const d = Math.max(wOf(counterLabels(el, true)) + el.size * .75, el.size * 1.9); w = Math.max(w, d); h = d; }
+    k.setAttrs({width: w, height: h, offsetX: w/2, offsetY: h/2, fs: el.size, ff: font, fill: el.color, ring: el.cnt.ring, label: counterAt(el, n, null).label, frac: 1});
+    n.base = 1; n.fullW = w; n.fullH = h;
+  } else {
+    k.setAttrs({points: el.points.flat(), stroke: el.color, strokeWidth: el.thick, hitStrokeWidth: Math.max(30, el.thick + 20)});
+    n.base = el.size / el.w0; n.fullW = el.size; n.fullH = el.size * el.h0 / el.w0;
+    n.inkLen = measure(el.points).len;
+  }
+  k.scale({x: n.base, y: n.base});
+  baseShadow(el, n);
   n.poly = (el.path && el.path.length > 1) ? measure(catmull(el.path)) : null;
   syncGuide(el);
 }
+function baseShadow(el, n){
+  const need = el.kind === "text" && isLight(el.color) && isLight(bgFirst(slide().bg));
+  n.k.setAttrs({shadowEnabled: need, shadowColor: "rgba(0,0,0,.35)", shadowBlur: 6, shadowOffsetX: 0, shadowOffsetY: 2, shadowOpacity: 1});
+  n.shadowBase = need;
+}
 function syncGuide(el){
   const n = nodes.get(el.id); if (!n) return;
-  const show = mode !== "present" && el.entrance === "path" && !!n.poly;
+  const show = (mode === "edit" || mode === "path") && el.in.type === "path" && !!n.poly;
   n.g.visible(show); n.dot.visible(show);
   if (show){
     const col = isLight(el.color) ? "#8a8270" : el.color;
-    const pts = trimEnd(n.poly, Math.min(n.poly.len * 0.35, Math.max(n.fullH * 0.55, 34)));
+    const pts = trimEnd(n.poly, Math.min(n.poly.len * .35, Math.max(n.fullH * .55, 34)));
     n.g.points(pts.flatMap(p => [p[0] + el.x, p[1] + el.y]));
-    n.g.setAttrs({stroke: col, fill: col, opacity: el.id === sel ? .9 : .32});
-    n.dot.setAttrs({x: n.poly.pts[0][0] + el.x, y: n.poly.pts[0][1] + el.y, stroke: col, opacity: el.id === sel ? 1 : .4});
+    n.g.setAttrs({stroke: col, fill: col, opacity: el.id === sel ? .9 : .28});
+    n.dot.setAttrs({x: n.poly.pts[0][0] + el.x, y: n.poly.pts[0][1] + el.y, stroke: col, opacity: el.id === sel ? 1 : .35});
   }
   guideLayer.batchDraw();
 }
-const syncAllGuides = () => deck.elements.forEach(syncGuide);
+const syncAllGuides = () => slide().els.forEach(syncGuide);
 
-/* ---------------- what the stage looks like at time ms ---------------- */
-function render(ms){
-  const t = ms / 1000;
-  for (const el of deck.elements){
-    const n = nodes.get(el.id); if (!n) continue;
-    let x = el.x, y = el.y, o = 1, s = 1, r = 0, txt = el.text;
-    if (el.entrance !== "none"){
-      const started = t >= el.at - 1e-6, p = started ? n.state.p : 0, pc = clamp(p, 0, 1);
-      switch (el.entrance){
-        case "path":
-          if (n.poly){
-            const q = pointAt(n.poly, p); x = el.x + q.x; y = el.y + q.y;
-            if (el.rotate) r = q.tilt * (1 - smoothstep(0.8, 1, pc));
-          }
-          o = started ? clamp(p / 0.04, 0, 1) : 0; break;
-        case "pop":  s = Math.max(0, p); o = started && p > 0.001 ? 1 : 0; break;
-        case "slam": s = 1 + 2.4 * (1 - p); o = started ? clamp(p * 3, 0, 1) : 0; break;
-        case "rise": y += (1 - p) * 80; o = started ? pc : 0; break;
-        case "fade": o = started ? pc : 0; break;
-        case "type": { const ch = Array.from(el.text); txt = ch.slice(0, Math.round(pc * ch.length)).join(""); o = started ? 1 : 0; break; }
+/* ---------------- what an element looks like at time t ---------------- */
+function stateAt(el, n, t){
+  const st = {x: el.x, y: el.y, s: 1, sx: 1, sy: 1, r: 0, o: 1, txt: null, draw: 1, glow: 0, col: null, skew: 0};
+  if (t === null) return st;
+  const m = morphs && morphs.get(el.id);
+  if (m){
+    const m0 = el.in.type === "none" ? 0 : el.in.at, md = el.in.type === "none" ? MORPH : Math.max(.5, el.in.dur);
+    const k = E("easeInOutCubic")(clamp((t - m0) / md, 0, 1));
+    st.x = m.x + (el.x - m.x)*k; st.y = m.y + (el.y - m.y)*k; st.s *= m.s + (1 - m.s)*k;
+    if (k < 1) st.col = mixHex(m.color, el.color, k);
+  } else if (el.in.type !== "none"){
+    const A = el.in, started = t >= A.at - 1e-6;
+    const u = started ? clamp((t - A.at) / A.dur, 0, 1) : 0;
+    const p = started ? E(A.ease)(u) : 0, pc = clamp(p, 0, 1);
+    switch (A.type){
+      case "path":
+        if (n.poly){
+          const q = pointAt(n.poly, p); st.x = el.x + q.x; st.y = el.y + q.y;
+          if (el.rotate) st.r = q.tilt * (1 - smoothstep(.8, 1, pc));
+          st.o = started ? clamp(p / .04, 0, 1) : 0;
+        } else { st.s = Math.max(0, p); st.o = started && p > .001 ? 1 : 0; }
+        break;
+      case "pop":  st.s = Math.max(0, p); st.o = started && p > .001 ? 1 : 0; break;
+      case "slam": st.s = 1 + 2.4*(1 - p); st.o = started ? clamp(p*3, 0, 1) : 0; break;
+      case "rise": st.y += (1 - p)*90; st.o = started ? pc : 0; break;
+      case "fade": st.o = started ? pc : 0; break;
+      case "drop": st.y -= (1 - p)*(el.y + n.fullH + 120); st.o = started ? 1 : 0; break;
+      case "zoom": st.s = .1 + .9*p; st.o = started ? clamp(u*2.5, 0, 1) : 0; break;
+      case "spin": st.r = (1 - p)*-540; st.s = Math.max(0, p); st.o = started && p > .001 ? 1 : 0; break;
+      case "flip": st.sx = Math.max(.001, p); st.o = started && p > .001 ? 1 : 0; break;
+      case "slide": st.x = el.x + (1 - p)*(-n.fullW - 200 - el.x); st.o = started ? 1 : 0; break;
+      case "type": { const ch = Array.from(el.text); st.txt = ch.slice(0, Math.round(pc*ch.length)).join(""); st.o = started ? 1 : 0; break; }
+      case "decode": {
+        const ch = Array.from(el.text), done = Math.floor(pc*ch.length + 1e-6), f = Math.floor(t*24);
+        st.txt = u >= 1 ? el.text : ch.map((c, i) => (i < done || /\s/.test(c)) ? c : GLYPHS[Math.floor(rnd(n.h + i, f) * GLYPHS.length)]).join("");
+        st.o = started ? 1 : 0; break;
       }
-      const endMs = (el.at + el.dur) * 1000;
-      if (playing && el.effect !== "none" && lastMs < endMs && ms >= endMs) fire(el);
+      case "glitch": {
+        if (!started){ st.o = 0; break; }
+        const k = 1 - u, f = Math.floor(t*30);
+        if (k > 0){
+          st.x += (rnd(n.h, f) - .5)*70*k; st.skew = (rnd(n.h + 7, f) - .5)*.8*k;
+          st.o = rnd(n.h + 3, f) < .35*k ? .15 : 1;
+          const c = rnd(n.h + 11, f); if (c < .3*k) st.col = "#00c2e0"; else if (c < .55*k) st.col = "#e8308a";
+        }
+        break;
+      }
+      case "draw": st.draw = pc; st.o = started ? 1 : 0; if (el.kind !== "ink"){ st.o = started ? pc : 0; } break;
     }
-    if (n.t.text() !== txt) n.t.text(txt);
-    n.t.setAttrs({x, y, opacity: o, scaleX: s, scaleY: s, rotation: r});
   }
-  lastMs = ms;
+  // while it's on
+  const M = el.em;
+  if (M.type !== "none" && t >= M.at && !(el.out.type !== "none" && t >= el.out.at)){
+    let ph = -1;
+    if (M.loop) ph = ((L - M.at) / M.dur) % 1;
+    else if (t <= M.at + M.dur) ph = (t - M.at) / M.dur;
+    if (ph >= 0 && ph <= 1){
+      const env = Math.sin(Math.PI*ph);
+      switch (M.type){
+        case "pulse": st.s *= 1 + .14*env; break;
+        case "heartbeat": { const b = ph < .5 ? Math.sin(ph*2*Math.PI) : .65*Math.sin((ph - .5)*2*Math.PI); st.s *= 1 + .16*Math.max(0, b); break; }
+        case "shake": st.x += Math.sin(ph*Math.PI*10)*16*env; break;
+        case "wobble": st.r += Math.sin(ph*Math.PI*4)*10*env; break;
+        case "hop": st.y -= Math.abs(Math.sin(Math.PI*ph))*50; break;
+        case "jelly": { const w = Math.sin(ph*Math.PI*4)*.18*env; st.sx *= 1 + w; st.sy *= 1 - w; break; }
+        case "spin": st.r += 360*(M.loop ? ph : E("easeInOutCubic")(ph)); break;
+        case "float": st.y += Math.sin(ph*2*Math.PI)*14; break;
+        case "glow": st.glow = env; break;
+        case "rainbow": st.col = `hsl(${Math.round(ph*360)}, 85%, 52%)`; break;
+      }
+    }
+  }
+  // counters: the number itself, a little bump on each count, and the warning colour
+  if (el.kind === "counter"){
+    const c = counterAt(el, n, t); st.cnt = c;
+    if (c.warn) st.col = el.cnt.warnColor;
+    const style = el.cnt.mode === "countdown" ? el.cnt.tick : (c.done ? "pop" : c.warn ? "pop" : "none");
+    if (c.kf != null && c.kf < 1 && style !== "none"){
+      const q = smoothstep(0, .3, c.kf);
+      if (style === "pop") st.s *= 1 + .28*(1 - q)*(1 - q);
+      else if (style === "flip") st.sy *= Math.max(.02, q);
+      else if (style === "slide"){ st.y -= (1 - q)*el.size*.45; st.o *= q; }
+      else if (style === "punch"){ st.s *= 1 + 1.1*(1 - q); st.o *= Math.min(1, .25 + q); }
+    }
+  }
+  // leaving
+  const X = el.out;
+  if (X.type !== "none" && t >= X.at){
+    const u = clamp((t - X.at) / X.dur, 0, 1), q = E(OUT[X.type].e)(u);
+    switch (X.type){
+      case "fade": st.o *= 1 - q; break;
+      case "shrink": st.s *= Math.max(0, 1 - q); break;
+      case "lift": st.y -= q*140; st.o *= 1 - u; break;
+      case "fall": st.y += q*1100; st.r += q*30; break;
+      case "spinout": st.r += 400*q; st.s *= Math.max(0, 1 - q); break;
+      case "slideout": st.x += q*(W + n.fullW + 200 - el.x); break;
+      case "burst": st.s *= 1 + q*1.4; st.o *= 1 - u; break;
+      case "glitchout": { const f = Math.floor(t*30); st.x += (rnd(n.h, f) - .5)*70*u; st.skew = (rnd(n.h + 5, f) - .5)*.8*u; st.o *= rnd(n.h + 9, f) < u ? 0 : 1; break; }
+    }
+    if (u >= 1) st.o = 0;
+  }
+  return st;
+}
+function applyState(el, n, st){
+  const k = n.k, b = n.base;
+  k.setAttrs({x: st.x, y: st.y, scaleX: b*st.s*st.sx, scaleY: b*st.s*st.sy, rotation: st.r, opacity: clamp(st.o, 0, 1), skewX: st.skew});
+  const col = st.col || el.color;
+  if (el.kind === "text"){ const want = st.txt ?? (el.text || " "); if (k.text() !== want) k.text(want); k.fill(col); }
+  else if (el.kind === "shape") k.fill(col);
+  else if (el.kind === "counter"){ const c = st.cnt || counterAt(el, n, null); k.setAttrs({label: c.label, frac: c.frac, fill: col}); }
+  else if (el.kind === "ink"){
+    k.stroke(col);
+    if (st.draw < 1){ const a = n.inkLen * 1.08 + 12; k.dashEnabled(true); k.dash([a, a]); k.dashOffset(a * (1 - st.draw)); }
+    else k.dashEnabled(false);
+  }
+  if (st.glow > 0){
+    const gc = col.startsWith("hsl") || isLight(col) ? "#ffb000" : col;
+    k.setAttrs({shadowEnabled: true, shadowColor: gc, shadowBlur: 60*st.glow, shadowOffsetX: 0, shadowOffsetY: 0, shadowOpacity: .95});
+    n.glowing = true;
+  } else if (n.glowing){ n.glowing = false; baseShadow(el, n); }
+}
+function render(){
+  const s = slide(), live = playing || mode === "present";
+  for (const el of s.els){
+    const n = nodes.get(el.id); if (!n) continue;
+    const st = stateAt(el, n, T);
+    if (el.kind === "counter"){ if (st.cnt) counterEvents(el, n, st.cnt, live); else { n.run.lastK = null; n.run.done = false; } }
+    applyState(el, n, st);
+  }
   mainLayer.batchDraw();
-  $("#tlBody").style.setProperty("--f", totalMs ? clamp(ms / totalMs, 0, 1) : 1);
-  $("#tTime").textContent = (ms/1000).toFixed(1) + " / " + (totalMs/1000).toFixed(1) + " s";
+  const len = tlLen();
+  $("#tlBody").classList.toggle("posed", T === null);
+  $("#tlBody").style.setProperty("--f", T === null ? 1 : clamp(T / len, 0, 1));
+  $("#tTime").textContent = (T === null ? "—" : T.toFixed(1)) + " / " + slideEnd().toFixed(1) + " s";
 }
 
-function fire(el){
-  const ox = el.x / W, oy = el.y / H, cols = [isLight(el.color) ? "#ffb000" : el.color, "#ff4d2e", "#2453ff", "#ffb000"];
-  if (el.effect === "sparks"){
-    burst({particleCount: 46, spread: 360, startVelocity: 22, gravity: .55, decay: .9, scalar: .75, ticks: 70, shapes:["circle"], colors: cols, origin:{x:ox, y:oy}});
-  } else if (el.effect === "confetti"){
-    burst({particleCount: 120, spread: 110, startVelocity: 40, angle: 90, scalar: 1, ticks: 160, colors: cols, origin:{x:ox, y:oy}});
-  } else if (el.effect === "ripple"){
-    [0, 140].forEach(delay => {
-      const c = new Konva.Circle({x: el.x, y: el.y, radius: 20, stroke: isLight(el.color) ? "#2453ff" : el.color, strokeWidth: 6, opacity: .9});
-      fxLayer.add(c);
-      const v = {r: 20, o: .9, w: 6};
-      anime({targets: v, r: Math.max(160, (nodes.get(el.id)?.fullW || 200) * .75), o: 0, w: 1, duration: 900, delay, easing: "easeOutExpo",
-        update: () => { c.setAttrs({radius: v.r, opacity: v.o, strokeWidth: v.w}); fxLayer.batchDraw(); },
-        complete: () => { c.destroy(); fxLayer.batchDraw(); }});
-    });
+/* ---------------- landing effects ---------------- */
+function fire(el, fx = el.in.fx){
+  const ox = clamp(el.x / W, 0, 1), oy = clamp(el.y / H, 0, 1);
+  const cols = [isLight(el.color) ? "#ffb000" : el.color, "#ff4d2e", "#2453ff", "#ffb000"];
+  switch (fx){
+    case "sparks": burst({particleCount: 46, spread: 360, startVelocity: 22, gravity: .55, decay: .9, scalar: .75, ticks: 70, shapes: ["circle"], colors: cols, origin: {x: ox, y: oy}}); break;
+    case "confetti": burst({particleCount: 120, spread: 110, startVelocity: 40, angle: 90, ticks: 160, colors: cols, origin: {x: ox, y: oy}}); break;
+    case "stars": burst({particleCount: 40, spread: 360, startVelocity: 26, gravity: .4, decay: .92, scalar: 1.3, ticks: 90, shapes: ["star"], colors: ["#ffb000","#ffd84d","#ff9f1c"], origin: {x: ox, y: oy}}); break;
+    case "fireworks":
+      [0, 260, 520].forEach((d, i) => setTimeout(() => burst({particleCount: 70, spread: 360, startVelocity: 30, gravity: .7, decay: .91, ticks: 90, scalar: .8,
+        colors: [["#ff4d2e","#ffb000"],["#2453ff","#b04bff"],["#0f9d6b","#ffb000"]][i], origin: {x: clamp(ox + (i - 1)*.14, 0, 1), y: clamp(oy - .12 + (i % 2)*.1, 0, 1)}}), d));
+      break;
+    case "ripple":
+      [0, 140].forEach(delay => {
+        const c = new Konva.Circle({x: el.x, y: el.y, radius: 20, stroke: isLight(el.color) ? "#2453ff" : el.color, strokeWidth: 6, opacity: .9});
+        fxLayer.add(c);
+        const v = {r: 20, o: .9, w: 6};
+        anime({targets: v, r: Math.max(160, (nodes.get(el.id)?.fullW || 200) * .75), o: 0, w: 1, duration: 900, delay, easing: "easeOutExpo",
+          update: () => { c.setAttrs({radius: v.r, opacity: v.o, strokeWidth: v.w}); fxLayer.batchDraw(); },
+          complete: () => { c.destroy(); fxLayer.batchDraw(); }});
+      });
+      break;
   }
 }
 
-/* ---------------- the timeline (Anime.js) ---------------- */
-function computeTotal(){
-  let end = 0;
-  deck.elements.forEach(e => { if (e.entrance !== "none") end = Math.max(end, e.at + e.dur); });
-  return Math.max(4, Math.ceil(end + 1)) * 1000;
+/* ---------------- the clock ---------------- */
+function tick(now){
+  raf = 0;
+  const dt = lastFrame ? Math.min(.1, (now - lastFrame) / 1000) : 0;
+  lastFrame = now;
+  L += dt;
+  if (playing){
+    let nt = T + dt;
+    const ended = nt >= playTarget;
+    if (ended) nt = playTarget;
+    for (const el of slide().els){
+      if (el.in.fx === "none" || el.in.type === "none") continue;
+      const end = inEnd(el);
+      if (T < end && nt >= end) fire(el);
+    }
+    T = nt;
+    if (ended){ playing = false; onPlayEnd(); }
+  }
+  render();
+  if (playing || mode === "present") raf = requestAnimationFrame(tick);
+  else lastFrame = 0;
 }
-function rebuildTimeline(atMs){
-  const keep = atMs != null ? atMs : (tl ? tl.currentTime : null);
-  if (tl) tl.pause();
-  playing = false;
-  totalMs = computeTotal();
-  tl = anime.timeline({autoplay:false, easing:"linear",
-    update: a => render(a.currentTime),
-    complete: () => { playing = false; syncTransport(); }});
-  tl.add({targets: clock, v: [0, 1], duration: totalMs, easing: "linear"}, 0);
-  deck.elements.forEach(el => {
-    if (el.entrance === "none") return;
-    const n = nodes.get(el.id); if (!n) return;
-    tl.add({targets: n.state, p: [0, 1], duration: Math.max(60, Math.round(el.dur * 1000)), easing: el.ease}, Math.round(el.at * 1000));
-  });
-  renderTimelineUI();
-  seekTo(keep == null ? totalMs : Math.min(keep, totalMs));
+function kick(){ if (!raf){ lastFrame = 0; raf = requestAnimationFrame(tick); } }
+function onPlayEnd(){
   syncTransport();
+  if (mode === "present"){ updatePresUI(); return; }
+  clearTimeout(poseTimer);
+  poseTimer = setTimeout(() => { if (!playing && mode === "edit" && !scrubbing) setPose(); }, 1100);
 }
-function seekTo(ms){
-  if (!tl) return;
-  if (playing){ tl.pause(); playing = false; syncTransport(); }
-  lastMs = ms;
-  tl.seek(ms);
-  render(ms);
+function play(from, keepMorph){
+  if (!keepMorph) morphs = null;
+  const end = slideEnd();
+  if (from == null) from = (T === null || T >= end - .02) ? 0 : T;
+  T = from; L = from; playTarget = previewEnd() + .35; playing = true;
+  clearTimeout(poseTimer);
+  tr.nodes([]);
+  kick(); syncTransport();
 }
-function play(fromMs){
-  if (!tl) return;
-  let start = fromMs != null ? fromMs : tl.currentTime;
-  if (start >= totalMs - 20) start = 0;
-  seekTo(start);
-  tl.completed = false;             // so play() continues from here instead of rewinding
-  playing = true;
-  tl.play();
-  syncTransport();
+function pause(){ playing = false; syncTransport(); }
+function previewEnd(){
+  let e = slideEnd();
+  slide().els.forEach(el => { if (el.kind === "counter"){ const d = counterDur(el); e = Math.max(e, inEnd(el) + Math.min(isFinite(d) ? d + .8 : 12, 15)); } });
+  return e;
 }
-function pause(){ if (tl){ tl.pause(); } playing = false; syncTransport(); }
+function setPose(){ playing = false; T = null; morphs = null; clearTimeout(poseTimer); render(); syncTransport(); const n = sel && nodes.get(sel); tr.nodes(mode === "edit" && n ? [n.k] : []); }
+function seek(t){ playing = false; clearTimeout(poseTimer); T = clamp(t, 0, tlLen()); L = T; tr.nodes([]); render(); syncTransport(); }
 function syncTransport(){
   $("#bPlay").innerHTML = playing
     ? '<svg viewBox="0 0 16 16"><rect x="3.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="9.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/></svg>'
     : '<svg viewBox="0 0 16 16"><path d="M4.5 2.5v11l9-5.5z" fill="currentColor"/></svg>';
   $("#bPlay").setAttribute("aria-label", playing ? "Pause" : "Play");
 }
+$("#bPlay").addEventListener("click", () => playing ? pause() : play());
 
-/* ---------------- timeline UI: bars you can drag ---------------- */
-function renderTimelineUI(){
-  const sec = totalMs / 1000, ruler = $("#ruler");
-  const step = sec > 16 ? 2 : 1;
-  let ticks = "";
-  for (let s = 0; s <= sec; s += step) ticks += `<span class="tick" style="left:${s/sec*100}%">${s}s</span>`;
-  ruler.innerHTML = ticks;
-  const rows = $("#tlRows");
-  if (!deck.elements.length){ rows.innerHTML = '<div class="empty-tl">Add something on the right, and its bar shows up here.</div>'; return; }
-  rows.innerHTML = deck.elements.map(el => {
-    const name = esc(el.text.replace(/\s+/g, " ").trim() || "(empty)");
-    const label = ENTRANCES.find(x => x[0] === el.entrance)[1];
-    const c = isLight(el.color) ? "#d9cfb8" : el.color, tc = isLight(c) ? "#1d1b16" : "#fff";
-    const bar = el.entrance === "none"
-      ? `<div class="seg static" data-id="${el.id}">Always on</div>`
-      : `<div class="seg" data-id="${el.id}" style="--c:${c};--tc:${tc};left:${el.at/sec*100}%;width:${el.dur/sec*100}%">${label}<span class="grip"></span></div>`;
-    return `<div class="tl-row${el.id === sel ? " on" : ""}" data-id="${el.id}"><div class="tl-name" title="${name}">${name}</div><div class="tl-track">${bar}</div></div>`;
-  }).join("");
+/* ---------------- timeline UI ---------------- */
+function elName(el){
+  if (el.kind === "text") return el.text.replace(/\s+/g, " ").trim() || "(empty)";
+  if (el.kind === "shape") return "◆ " + SHAPES[el.shape][0];
+  if (el.kind === "image") return "🖼 Image";
+  if (el.kind === "counter"){ const c = el.cnt; return "⏱ " + (c.mode === "countdown" ? `${fmtV(c, c.from)}→${fmtV(c, c.to)}` : c.mode === "timer" ? "Timer " + clock(c.dur) : "Stopwatch"); }
+  return "✎ Doodle";
 }
+function renderTimeline(){
+  const sec = tlLen(), s = slide();
+  const step = sec > 16 ? 2 : 1;
+  let ruler = "";
+  for (let k = 0; k <= sec; k += step) ruler += `<span class="tick" style="left:${k/sec*100}%">${k}s</span>`;
+  ruler += s.stops.map((t, i) => `<button class="flag" data-stop="${i}" style="left:${t/sec*100}%" title="Click-pause at ${t}s. Tap to remove.">⏸</button>`).join("");
+  $("#ruler").innerHTML = ruler;
+  $("#stopLines").innerHTML = s.stops.map(t => `<div class="stopline" style="--sf:${t/sec}"></div>`).join("");
+  const rows = $("#tlRows");
+  if (!s.els.length){ rows.innerHTML = '<div class="empty-tl">Add something on the right, and its bar shows up here.</div>'; render(); return; }
+  rows.innerHTML = s.els.map(el => {
+    const name = esc(elName(el));
+    const c = isLight(el.color) ? "#cfc4a8" : el.color, tc = isLight(c) ? "#1d1b16" : "#fff";
+    const bar = (ph, label, cls) => `<div class="seg ${cls}" data-id="${el.id}" data-ph="${ph}" style="--c:${c};--tc:${tc};left:${el[ph].at/sec*100}%;width:${el[ph].dur/sec*100}%">${esc(label)}<span class="grip"></span></div>`;
+    let bars = el.in.type === "none" ? `<div class="seg static" data-id="${el.id}">Always on</div>` : bar("in", IN[el.in.type].l, "");
+    if (el.kind === "counter"){
+      const st0 = inEnd(el), d = counterDur(el), wd = Math.max(0, Math.min(isFinite(d) ? d : 1e9, sec - st0));
+      if (wd > 0) bars = `<div class="seg run" style="--c:${c};left:${st0/sec*100}%;width:${wd/sec*100}%" title="Counting">⏱ ${esc(fmtDur(d))}${el.cnt.start === "manual" ? " · waits for ▶" : ""}</div>` + bars;
+    }
+    if (el.em.type !== "none") bars += bar("em", EM[el.em.type].l + (el.em.loop ? " ∞" : ""), "em");
+    if (el.out.type !== "none") bars += bar("out", OUT[el.out.type].l, "out");
+    return `<div class="tl-row${el.id === sel ? " on" : ""}" data-id="${el.id}"><div class="tl-name" title="${name}">${name}</div><div class="tl-track">${bars}</div></div>`;
+  }).join("");
+  render();
+}
+let scrubbing = false;
 $("#tlRows").addEventListener("pointerdown", e => {
   const row = e.target.closest(".tl-row"); if (!row) return;
-  const el = deck.elements.find(x => x.id === row.dataset.id); if (!el) return;
+  const el = slide().els.find(x => x.id === row.dataset.id); if (!el) return;
   select(el.id);
   const seg = e.target.closest(".seg");
-  if (!seg || seg.classList.contains("static")){
-    if (e.target.closest(".tl-track")) scrubStart(e, row.querySelector(".tl-track"));
-    return;
-  }
+  if (!seg || seg.classList.contains("static") || seg.classList.contains("run")){ if (e.target.closest(".tl-track")) scrubStart(e, row.querySelector(".tl-track")); return; }
   e.preventDefault();
+  const ph = seg.dataset.ph, P = el[ph];
   const stretch = e.target.classList.contains("grip");
-  const track = seg.parentElement, tw = track.clientWidth, sec = totalMs / 1000;
-  const x0 = e.clientX, at0 = el.at, dur0 = el.dur;
+  const tw = seg.parentElement.clientWidth, sec = tlLen();
+  const x0 = e.clientX, at0 = P.at, dur0 = P.dur;
   seg.setPointerCapture(e.pointerId);
   const move = ev => {
     const dt = (ev.clientX - x0) / tw * sec;
-    if (stretch) el.dur = clamp(r1(dur0 + dt), 0.2, 30);
-    else el.at = clamp(r1(at0 + dt), 0, 60);
-    seg.style.left = (el.at / sec * 100) + "%"; seg.style.width = (el.dur / sec * 100) + "%";
-    $("#fAt").value = el.at; $("#fDur").value = el.dur;
-    $("#tTime").textContent = `${el.at.toFixed(1)}s → ${(el.at + el.dur).toFixed(1)}s`;
+    if (stretch) P.dur = clamp(r1(dur0 + dt), .2, 30); else P.at = clamp(r1(at0 + dt), 0, 90);
+    seg.style.left = (P.at / sec * 100) + "%"; seg.style.width = (P.dur / sec * 100) + "%";
+    $("#tTime").textContent = `${P.at.toFixed(1)}s → ${(P.at + P.dur).toFixed(1)}s`;
   };
   const up = () => {
     seg.removeEventListener("pointermove", move); seg.removeEventListener("pointerup", up); seg.removeEventListener("pointercancel", up);
-    if (el.at !== at0 || el.dur !== dur0){ rebuildTimeline((el.at + el.dur) * 1000); save(); }
-    else render(tl.currentTime);
+    if (P.at !== at0 || P.dur !== dur0){ renderTimeline(); fillInspector(); save(); seek(Math.max(0, P.at + P.dur - .01)); }
   };
   seg.addEventListener("pointermove", move); seg.addEventListener("pointerup", up); seg.addEventListener("pointercancel", up);
 });
 function scrubStart(e, track){
   e.preventDefault();
-  const go = ev => { const r = track.getBoundingClientRect(); seekTo(clamp((ev.clientX - r.left) / r.width, 0, 1) * totalMs); };
+  scrubbing = true;
+  const go = ev => { const r = track.getBoundingClientRect(); seek(clamp((ev.clientX - r.left) / r.width, 0, 1) * tlLen()); };
   go(e);
-  const move = ev => go(ev);
-  const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
-  window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+  const up = () => { scrubbing = false; window.removeEventListener("pointermove", go); window.removeEventListener("pointerup", up); };
+  window.addEventListener("pointermove", go); window.addEventListener("pointerup", up);
 }
-$("#ruler").addEventListener("pointerdown", e => scrubStart(e, $("#ruler")));
-$("#bPlay").addEventListener("click", () => playing ? pause() : play());
+$("#ruler").addEventListener("pointerdown", e => {
+  const f = e.target.closest(".flag");
+  if (f){ e.preventDefault(); slide().stops.splice(+f.dataset.stop, 1); renderTimeline(); save(); toast("Click-pause removed."); return; }
+  scrubStart(e, $("#ruler"));
+});
+$("#bStop").addEventListener("click", () => {
+  const s = slide();
+  let t = T !== null ? T : (cur() ? inEnd(cur()) : slideEnd() / 2);
+  t = clamp(r1(t), .1, 120);
+  if (s.stops.some(x => Math.abs(x - t) < .15)){ toast("There's already a click-pause there."); return; }
+  s.stops.push(t); s.stops.sort((a, b) => a - b);
+  renderTimeline(); save();
+  toast(`Click-pause at ${t}s. While presenting, the slide waits there for your click.`, 3600);
+});
+
+/* ---------------- slides strip ---------------- */
+function renderSlides(){
+  $("#slideList").innerHTML = deck.slides.map((s, i) => {
+    const th = thumbs[s.id];
+    const tb = i > 0 && s.trans !== "none" ? `<span class="trb">${esc(TRANS.find(t => t[0] === s.trans)[1])}</span>` : "";
+    return `<div class="sl${i === si ? " on" : ""}" data-i="${i}">${th ? `<img src="${th}" alt="">` : `<div class="ph" style="background:${esc(bgCss(s.bg))}"></div>`}`
+      + `<span class="num">${i + 1}</span>${tb}<span class="sl-acts"><button class="sl-act" data-act="dup" title="Duplicate slide">⧉</button><button class="sl-act" data-act="del" title="Delete slide">✕</button></span></div>`;
+  }).join("");
+  $("#slideTitle").textContent = `Slide ${si + 1} of ${deck.slides.length}`;
+}
+const bgCss = b => b.startsWith("g:") ? `linear-gradient(135deg,${b.slice(2, 9)},${b.slice(10)})` : b;
+$("#slideList").addEventListener("click", e => {
+  const it = e.target.closest(".sl"); if (!it) return;
+  const i = +it.dataset.i, act = e.target.closest("[data-act]")?.dataset.act;
+  if (act === "dup") dupSlide(i);
+  else if (act === "del") delSlide(i);
+  else goEdit(i);
+});
+if (window.Sortable){
+  Sortable.create($("#slideList"), {animation: 150, delay: 180, delayOnTouchOnly: true, filter: ".sl-act", preventOnFilter: false,
+    onEnd: ev => {
+      if (ev.oldIndex === ev.newIndex) return;
+      const keep = slide();
+      const [m] = deck.slides.splice(ev.oldIndex, 1);
+      deck.slides.splice(ev.newIndex, 0, m);
+      si = deck.slides.indexOf(keep);
+      renderSlides(); save();
+    }});
+}
+function goEdit(i){
+  if (i === si || i < 0 || i >= deck.slides.length) return;
+  finishTransition(); pause(); captureThumb();
+  si = i; sel = null; morphs = null; T = null;
+  buildNodes(); setMode("edit"); render(); renderSlides(); renderTimeline(); fillInspector();
+}
+function addSlide(){
+  const s = newSlide({bg: slide().bg, trans: "fade"});
+  deck.slides.splice(si + 1, 0, s);
+  goEdit(si + 1); save();
+  toast("New slide. Add something to it.");
+}
+function dupSlide(i){
+  const src = deck.slides[i];
+  const copy = newSlide(JSON.parse(JSON.stringify(Object.assign({}, src, {id: uid()}))));
+  copy.els.forEach(e => e.id = uid());
+  copy.trans = "magic";
+  deck.slides.splice(i + 1, 0, copy);
+  thumbs[copy.id] = thumbs[src.id];
+  goEdit(i + 1); save();
+  toast("Duplicated with Magic Move: move or resize things here and they'll glide into place.", 4200);
+}
+function delSlide(i){
+  if (deck.slides.length < 2){ toast("A deck needs at least one slide."); return; }
+  deck.slides.splice(i, 1);
+  si = clamp(si > i ? si - 1 : si, 0, deck.slides.length - 1);
+  sel = null; T = null; morphs = null;
+  buildNodes(); render(); renderSlides(); renderTimeline(); fillInspector(); save();
+  toast("Slide deleted. Undo brings it back.");
+}
+$("#bAddSlide").addEventListener("click", addSlide);
+
+/* thumbnails */
+let thumbT = 0;
+function queueThumb(){ clearTimeout(thumbT); thumbT = setTimeout(() => { if (mode === "edit"){ captureThumb(); renderSlides(); } }, 450); }
+function captureThumb(){
+  if (!stage.width()) return;
+  const keepT = T, keepTr = tr.nodes();
+  T = null; render();
+  tr.nodes([]); guideLayer.visible(false); grid.visible(false); laserLayer.visible(false);
+  try { thumbs[slide().id] = stage.toDataURL({pixelRatio: 200 / stage.width(), mimeType: "image/jpeg", quality: .82}); } catch (_) {}
+  guideLayer.visible(true); grid.visible(mode !== "present"); laserLayer.visible(true); tr.nodes(keepTr);
+  T = keepT; render();
+}
+function captureAllThumbs(){
+  if (mode !== "edit" || trAnim){ slide().els.forEach(syncNode); render(); return; }
+  const keep = si;
+  for (let i = 0; i < deck.slides.length; i++){ si = i; buildNodes(); captureThumb(); }
+  si = keep; buildNodes(); render();
+  const n = sel && nodes.get(sel);
+  tr.nodes(n && T === null ? [n.k] : []);
+  syncAllGuides();
+  renderSlides();
+}
+let allThumbT = 0;
+const scheduleAllThumbs = () => { clearTimeout(allThumbT); allThumbT = setTimeout(captureAllThumbs, 300); };
 
 /* ---------------- selection + modes ---------------- */
 function select(id){
-  if (sel === id){ return; }
+  if (sel === id) return;
+  if (id && T !== null) setPose();
+  if (id !== sel){
+    openPh = "in"; moreOpen.in = moreOpen.em = moreOpen.out = false;
+    const e = id && slide().els.find(x => x.id === id);
+    if (e && e.kind === "counter") tab = "count"; else if (tab === "count") tab = "anim";
+  }
   sel = id;
   const n = id && nodes.get(id);
-  tr.nodes(n && mode === "edit" ? [n.t] : []);
+  tr.nodes(n && mode === "edit" && T === null ? [n.k] : []);
   syncAllGuides();
   fillInspector();
   document.querySelectorAll(".tl-row").forEach(r => r.classList.toggle("on", r.dataset.id === id));
@@ -607,234 +1411,753 @@ function select(id){
 function setMode(m){
   mode = m;
   document.body.dataset.mode = m;
-  nodes.forEach(n => n.t.draggable(m === "edit"));
+  nodes.forEach(n => n.k.draggable(m === "edit"));
   grid.visible(m !== "present"); bgLayer.batchDraw();
   const n = sel && nodes.get(sel);
-  tr.nodes(m === "edit" && n ? [n.t] : []);
+  tr.nodes(m === "edit" && n && T === null ? [n.k] : []);
   syncAllGuides();
-  $("#drawLab").textContent = m === "draw" ? "Drawing… (Esc to cancel)" : (cur()?.path ? "Redraw path" : "Draw path");
+  $("#bDoodle").classList.toggle("on", m === "doodle");
   mainLayer.batchDraw();
 }
 
-/* ---------------- drawing a route ---------------- */
+/* ---------------- drawing: routes and doodles ---------------- */
 let drawing = false, raw = [];
-function startDraw(){
+const doodle = {color: "#1d1b16", thick: 8, at: 0};
+function startPathDraw(){
   const el = cur(); if (!el) return;
-  if (mode === "draw"){ cancelDraw(); return; }
-  seekTo(totalMs);
-  setMode("draw");
-  ink.stroke(isLight(el.color) ? "#2453ff" : el.color);
-  hint(`Sketch the route for “${el.text.trim().slice(0, 24)}”. It lands where it sits now.`);
+  if (mode === "path"){ cancelDraw(); return; }
+  if (mode === "doodle") endDoodle();
+  setPose(); setMode("path");
+  ink.setAttrs({stroke: isLight(el.color) ? "#2453ff" : el.color, strokeWidth: 7});
+  hint(`Sketch the route for “${elName(el).slice(0, 24)}”. It lands where it sits now.`);
+  fillInspector();
 }
-function cancelDraw(){ drawing = false; ink.visible(false); drawLayer.batchDraw(); setMode("edit"); hint(""); }
+function startDoodle(){
+  if (mode === "doodle"){ endDoodle(); return; }
+  select(null); setPose(); setMode("doodle");
+  doodle.at = r1(slideEnd());
+  hint("Draw anything. Each stroke draws itself in, in order.");
+  setTimeout(() => mode === "doodle" && hint(""), 2600);
+  fillInspector();
+}
+function endDoodle(){ if (mode !== "doodle") return; setMode("edit"); hint(""); fillInspector(); }
+function cancelDraw(){ drawing = false; ink.visible(false); drawLayer.batchDraw(); setMode("edit"); hint(""); fillInspector(); }
 stage.on("pointerdown", e => {
-  if (mode === "draw"){
+  if (mode === "path" || mode === "doodle"){
     const p = stage.getRelativePointerPosition();
     drawing = true; raw = [[p.x, p.y]];
+    if (mode === "doodle") ink.setAttrs({stroke: doodle.color, strokeWidth: doodle.thick});
     ink.points([p.x, p.y, p.x, p.y]); ink.visible(true); drawLayer.batchDraw();
     return;
   }
-  if (mode === "edit" && (e.target === stage || e.target === bgRect)) select(null);
+  if (mode === "edit" && (e.target === stage || e.target === bgRect)){ select(null); }
 });
 stage.on("pointermove", () => {
   if (!drawing) return;
   const p = stage.getRelativePointerPosition(), last = raw[raw.length-1];
-  if (Math.hypot(p.x - last[0], p.y - last[1]) < 4) return;
+  if (Math.hypot(p.x - last[0], p.y - last[1]) < (mode === "doodle" ? 2.5 : 4)) return;
   raw.push([p.x, p.y]);
   ink.points(raw.flat()); drawLayer.batchDraw();
 });
-window.addEventListener("pointerup", finishDraw);
-window.addEventListener("pointercancel", () => drawing && cancelDraw());
-function finishDraw(){
-  if (!drawing) return;
-  drawing = false;
+window.addEventListener("pointerup", () => { if (!drawing) return; drawing = false; ink.visible(false); drawLayer.batchDraw(); if (mode === "path") finishPath(); else if (mode === "doodle") finishStroke(); });
+window.addEventListener("pointercancel", () => { if (drawing){ drawing = false; ink.visible(false); drawLayer.batchDraw(); } });
+function finishPath(){
   const el = cur();
-  ink.visible(false); drawLayer.batchDraw();
   setMode("edit"); hint("");
-  if (!el) return;
+  if (!el){ fillInspector(); return; }
   let pts = raw.slice();
-  if (pts.length < 3 || measure(pts).len < 60){ toast("That route is too short. Draw a longer one."); return; }
-  const L = [el.x, el.y];
-  // The route always ends at the text's spot: flip it if they drew outward.
-  if (dist(pts[0], L) < dist(pts[pts.length-1], L)) pts.reverse();
-  while (pts.length > 2 && dist(pts[pts.length-1], L) < 40) pts.pop();
-  pts.push(L);
-  const simple = rdp(pts, 3.5);
-  el.path = simple.map(p => [Math.round(p[0] - el.x), Math.round(p[1] - el.y)]);
-  el.entrance = "path";
-  if (el.dur < 1) el.dur = 1.4;
-  if (el.ease === "easeOutBounce" || el.ease === "linear") el.ease = "easeInOutCubic";
-  syncNode(el); fillInspector(); rebuildTimeline(); save();
-  play(Math.max(0, el.at * 1000 - 150));   // show it straight away
+  if (pts.length < 3 || measure(pts).len < 60){ toast("That route is too short. Draw a longer one."); fillInspector(); return; }
+  const Lp = [el.x, el.y];
+  if (dist(pts[0], Lp) < dist(pts[pts.length-1], Lp)) pts.reverse();   // routes always end at the spot
+  while (pts.length > 2 && dist(pts[pts.length-1], Lp) < 40) pts.pop();
+  pts.push(Lp);
+  el.path = rdp(pts, 3.5).map(p => [Math.round(p[0] - el.x), Math.round(p[1] - el.y)]);
+  usePath(el);
+}
+function usePath(el){
+  el.in.type = "path";
+  if (el.in.dur < 1) el.in.dur = 1.4;
+  if (el.in.ease === "easeOutBounce" || el.in.ease === "linear") el.in.ease = "easeInOutCubic";
+  openPh = "in";
+  syncNode(el); fillInspector(); renderTimeline(); save();
+  play(Math.max(0, el.in.at - .15));
+}
+function finishStroke(){
+  let pts = rdp(raw, 1.2);
+  if (pts.length < 2 || measure(raw).len < 6){
+    const p = raw[0]; pts = [[p[0], p[1]], [p[0] + .5, p[1] + .5]];              // a dot
+  }
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w0 = Math.max(x1 - x0, y1 - y0, 20);
+  const len = measure(pts).len;
+  const el = newEl({kind: "ink", text: "", color: doodle.color, thick: doodle.thick, x: Math.round(cx), y: Math.round(cy), w0, h0: Math.max(y1 - y0, 1), size: w0,
+    points: pts.map(p => [Math.round((p[0] - cx)*10)/10, Math.round((p[1] - cy)*10)/10]),
+    in: {type: "draw", at: doodle.at, dur: clamp(r1(len / 1100 + .25), .3, 3), ease: "easeInOutSine", fx: "none"}});
+  doodle.at = r1(el.in.at + el.in.dur);
+  slide().els.push(el);
+  makeNode(el); tr.moveToTop(); renderTimeline(); save();
 }
 
 /* ---------------- inspector ---------------- */
-function chips(box, list, val, attr){
-  box.innerHTML = list.map(([v, l]) => {
-    const soft = attr === "entrance" && v === "path" && !cur()?.path;
-    return `<button class="chip${v === val ? " on" : ""}${soft ? " soft" : ""}" data-${attr}="${esc(v)}">${l}${soft ? " ✎" : ""}</button>`;
-  }).join("");
+const chev = '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m4 6 4 4 4-4"/></svg>';
+function chipsHTML(list, val, attr){ return list.map(([v, l]) => `<button class="chip${v === val ? " on" : ""}" data-${attr}="${esc(v)}">${esc(l)}</button>`).join(""); }
+function swatchesHTML(list, val, attr){
+  return list.map(c => `<button class="sw${c.toLowerCase() === String(val).toLowerCase() ? " on" : ""}" style="background:${esc(bgCss(c))}" data-${attr}="${esc(c)}" aria-label="${esc(c)}"></button>`).join("")
+    + `<label class="sw custom" title="Pick any colour"><input type="color" data-${attr}-custom value="${esc(okHex(val) ? val : bgFirst(String(val)))}"></label>`;
 }
-function swatches(box, list, val, attr){
-  box.innerHTML = list.map(c => `<button class="sw${c.toLowerCase() === String(val).toLowerCase() ? " on" : ""}" style="background:${c}" data-${attr}="${c}" aria-label="${c}"></button>`).join("")
-    + `<label class="sw custom" title="Pick any colour"><input type="color" data-${attr}-custom value="${val}"></label>`;
+const glyph = el => el.kind === "ink" ? "〰" : el.kind === "shape" ? "★" : el.kind === "image" ? "▣" : el.kind === "counter" ? "10" : "Aa";
+function eligible(el, ph, id){ const m = LISTS[ph][id]; return !(ph === "in" && m.only && m.only !== el.kind); }
+function phaseHTML(el, ph){
+  const P = el[ph], v = P.type, meta = LISTS[ph][v], open = openPh === ph;
+  const time = v === "none" ? "" : (ph === "em" && P.loop ? `${P.at}s ∞` : `${P.at}–${r1(P.at + P.dur)}s`);
+  let h = `<div class="phase${open ? " open" : ""}${v === "none" ? " none" : ""}" data-ph="${ph}">`
+    + `<button class="ph-head" data-open="${ph}"><span class="ph-lab">${PH_LAB[ph]}</span><span class="ph-val"><span class="pv pv-${ph}-${v}"><i>${glyph(el)}</i></span>${esc(meta.l)}</span><span class="ph-time">${time}</span>${chev}</button>`;
+  if (open){
+    const favs = (ph === "in" ? FAVS.in[el.kind] : FAVS[ph]).filter(id => eligible(el, ph, id));
+    const rest = Object.keys(LISTS[ph]).filter(id => !favs.includes(id) && eligible(el, ph, id));
+    const show = moreOpen[ph] ? favs.concat(rest) : favs;
+    h += `<div class="ph-body"><div class="tiles">` + show.map(id => {
+      const pen = ph === "in" && id === "path" && !el.path ? " ✎" : "";
+      return `<button class="tile${id === v ? " on" : ""}" data-ph="${ph}" data-v="${id}"><span class="pv pv-${ph}-${id}"><i>${glyph(el)}</i></span><b>${esc(LISTS[ph][id].l)}${pen}</b></button>`;
+    }).join("") + (rest.length ? `<button class="morebtn" data-more="${ph}">${moreOpen[ph] ? "Fewer" : `More (${rest.length})`}</button>` : "") + `</div>`;
+    if (ph === "in" && v === "path"){
+      h += `<div class="pathrow"><button class="btn sm" data-act="draw">✎ Redraw path</button><button class="btn sm" data-act="autopath">✨ Auto path</button><button class="btn sm" data-act="clearpath">Clear</button></div>`;
+    } else if (ph === "in" && v !== "none"){
+      h += `<div class="pathrow"><button class="btn sm" data-act="draw">✎ Draw a flight path</button><button class="btn sm" data-act="autopath">✨ Auto path</button></div>`;
+    }
+    if (v !== "none"){
+      h += `<details class="fine"${fineOpen ? " open" : ""}><summary>Fine-tune</summary>`;
+      if (ph === "in") h += `<span class="lbl">Motion feel</span><div class="chips">${chipsHTML(EASES, P.ease, "ease")}</div>`;
+      h += `<span class="lbl">Timing</span><div class="two"><label>Starts at (s)<input type="number" data-num="${ph}.at" step="0.1" min="0" inputmode="decimal" value="${P.at}"></label><label>Lasts (s)<input type="number" data-num="${ph}.dur" step="0.1" min="0.2" inputmode="decimal" value="${P.dur}"></label></div>`;
+      if (ph === "in"){
+        h += `<span class="lbl">When it lands</span><div class="chips">${chipsHTML(EFFECTS, P.fx, "fx")}</div>`;
+        if (v === "path") h += `<label class="toggle"><input type="checkbox" data-chk="rotate"${el.rotate ? " checked" : ""}> Tilt into the turns</label>`;
+      }
+      if (ph === "em") h += `<label class="toggle"><input type="checkbox" data-chk="loop"${P.loop ? " checked" : ""}> Keep going until it leaves</label>`;
+      h += `</details>`;
+    }
+    h += `</div>`;
+  }
+  return h + `</div>`;
+}
+function styleHTML(el){
+  let h = "";
+  if (el.kind === "text" || el.kind === "counter"){
+    h += `<span class="lbl">Font</span><div class="chips">${chipsHTML(Object.entries(FONTS).map(([k, f]) => [k, f.l]), el.font, "font")}</div>`;
+    h += `<span class="lbl">Size</span><input type="range" data-range="size" min="16" max="${el.kind === "counter" ? 600 : 320}" value="${el.size}">`;
+  } else if (el.kind === "shape"){
+    h += `<span class="lbl">Shape</span><div class="shapegrid" style="margin-top:0">${Object.entries(SHAPES).map(([k, s]) => `<button data-shape="${k}" title="${s[0]}" style="${k === el.shape ? "border-color:#2453ff;background:#e8edff" : ""}"><svg viewBox="-4 -4 108 108"><path d="${s[1]}" fill="${esc(el.color)}" fill-rule="evenodd"/></svg></button>`).join("")}</div>`;
+    h += `<span class="lbl">Size</span><input type="range" data-range="size" min="30" max="900" value="${el.size}">`;
+  } else if (el.kind === "image"){
+    h += `<span class="lbl">Size</span><input type="range" data-range="size" min="60" max="1600" value="${el.size}">`;
+    h += `<div class="actions"><button class="btn" data-act="replace">Replace image</button></div>`;
+  } else {
+    h += `<span class="lbl">Thickness</span><input type="range" data-range="thick" min="2" max="40" value="${el.thick}">`;
+    h += `<span class="lbl">Size</span><input type="range" data-range="size" min="20" max="1600" value="${Math.round(el.size)}">`;
+  }
+  if (el.kind !== "image") h += `<span class="lbl">Colour</span><div class="swatches">${swatchesHTML(COLOURS, el.color, "col")}</div>`;
+  return h;
+}
+function countHTML(el){
+  const c = el.cnt;
+  let h = `<div class="chips" style="margin-top:4px">${chipsHTML(CNT_MODES, c.mode, "cmode")}</div><p class="sub csum">${esc(counterSummary(el))}</p>`;
+  const numIn = (key, label, extra = "") => `<label>${label}<input type="number" data-c="${key}" value="${c[key]}" step="any" inputmode="decimal" ${extra}></label>`;
+  if (c.mode === "countdown"){
+    h += `<span class="lbl">Counts</span><div class="three">${numIn("from", "Start at")}${numIn("to", "End at")}${numIn("step", "Step", 'min="0.01"')}</div>`;
+    h += `<span class="lbl">Pace: <span id="paceLab">${c.pace}s</span> per count</span><input type="range" data-cr="pace" min="0.02" max="5" step="0.01" value="${c.pace}">`;
+    h += `<div class="chips" style="margin-top:6px">${chipsHTML([["0.05","Blur"],["0.25","Quick"],["0.5","Brisk"],["1","Clock"],["2","Slow"]], String(c.pace), "cpace")}</div>`;
+    h += `<span class="lbl">Show as</span><div class="chips">${chipsHTML([["num","Number"],["clock","Clock (m:ss)"]], c.fmt, "cfmt")}</div>`;
+    h += `<span class="lbl">On each count</span><div class="chips">${chipsHTML(CNT_TICKS, c.tick, "ctick")}</div>`;
+    h += `<span class="lbl">Then show</span><input class="txt" data-ct="endText" maxlength="40" value="${esc(c.endText)}" placeholder="Leave empty to stay on the last count">`;
+  } else if (c.mode === "timer"){
+    h += `<span class="lbl">Length</span><div class="two"><label>Minutes<input type="number" data-c="min" min="0" value="${Math.floor(c.dur / 60)}" inputmode="numeric"></label><label>Seconds<input type="number" data-c="sec" min="0" max="59" value="${Math.round(c.dur % 60)}" inputmode="numeric"></label></div>`;
+    h += `<div class="chips" style="margin-top:8px">${chipsHTML([["30","0:30"],["60","1:00"],["120","2:00"],["300","5:00"],["600","10:00"]], String(c.dur), "cdur")}</div>`;
+    h += `<label class="toggle"><input type="checkbox" data-cb="warnOn"${c.warnOn ? " checked" : ""}> Change colour for the last<input type="number" class="inl" data-c="warn" min="0" value="${c.warn}">s</label>`;
+    if (c.warnOn) h += `<div class="swatches" style="margin-top:8px">${swatchesHTML(["#ff4d2e","#e8308a","#ffb000","#b04bff","#2453ff"], c.warnColor, "cwarn")}</div>`;
+    h += `<label class="toggle"><input type="checkbox" data-cb="prec"${c.prec ? " checked" : ""}> Show tenths of a second</label>`;
+    h += `<span class="lbl">Then show</span><input class="txt" data-ct="endText" maxlength="40" value="${esc(c.endText)}" placeholder="Leave empty to stay on 0:00">`;
+  } else {
+    h += `<span class="lbl">Precision</span><div class="chips">${chipsHTML([["0","1:23"],["1","1:23.4"],["2","1:23.45"]], String(c.prec), "cprec")}</div>`;
+    h += `<span class="lbl">Stop at</span><div class="two">${numIn("cap", "Seconds (0 = never)", 'min="0"')}<span></span></div>`;
+  }
+  h += `<span class="lbl">When it finishes</span><div class="chips">${chipsHTML(EFFECTS, c.fx, "cfx")}</div>`;
+  h += `<span class="lbl">Starts</span><div class="chips">${chipsHTML([["auto","As soon as it lands"],["manual","When I press ▶"]], c.start, "cstart")}</div>`;
+  h += `<label class="toggle"><input type="checkbox" data-cb="ring"${c.ring ? " checked" : ""}> Progress ring</label>`;
+  h += `<label class="toggle"><input type="checkbox" data-cb="sound"${c.sound ? " checked" : ""}> Sound (ticks and a chime at the end)</label>`;
+  return h;
 }
 function fillInspector(){
-  const el = cur();
-  $("#noSel").hidden = !!el; $("#insp").hidden = !el;
-  if (!el){ swatches($("#bgSw"), BGS, deck.bg, "bg"); return; }
-  if (document.activeElement !== $("#fText")) $("#fText").value = el.text;
-  $("#drawLab").textContent = mode === "draw" ? "Drawing… (Esc to cancel)" : (el.path ? "Redraw path" : "Draw path");
-  $("#pathInfo").textContent = el.path ? `Route drawn · ${Math.round(nodes.get(el.id)?.poly?.len || 0)} px` : "No path yet";
-  $("#bClearPath").hidden = !el.path;
-  chips($("#cEntrance"), ENTRANCES, el.entrance, "entrance");
-  chips($("#cEase"), EASES, el.ease, "ease");
-  chips($("#cFx"), EFFECTS, el.effect, "fx");
-  $("#fAt").value = el.at; $("#fDur").value = el.dur;
-  $("#fRotate").checked = !!el.rotate; $("#rotRow").hidden = el.entrance !== "path";
-  $("#fSize").value = el.size;
-  swatches($("#colSw"), COLOURS, el.color, "col");
-  const off = el.entrance === "none";
-  ["#cEase", "#cFx"].forEach(s => $(s).style.opacity = off ? .4 : 1);
+  const el = cur(), doodling = mode === "doodle";
+  $("#doodleCard").hidden = !doodling;
+  $("#slideCard").hidden = !!el || doodling;
+  $("#insp").hidden = !el || doodling;
+  if (doodling){
+    $("#dColSw").innerHTML = swatchesHTML(COLOURS, doodle.color, "dcol");
+    $("#dThick").value = doodle.thick;
+    return;
+  }
+  if (!el){
+    const s = slide();
+    $("#cTrans").innerHTML = chipsHTML(TRANS, s.trans, "trans");
+    $("#transNote").textContent = si === 0 ? "This is the first slide, so it just appears. " + TRANS_NOTE[s.trans] : TRANS_NOTE[s.trans];
+    $("#bgSw").innerHTML = swatchesHTML(BGS, s.bg, "bg");
+    $("#cDeckFont").innerHTML = chipsHTML(Object.entries(FONTS).map(([k, f]) => [k, f.l]), deck.font, "dfont");
+    return;
+  }
+  $("#fText").hidden = el.kind !== "text";
+  if (el.kind === "text" && document.activeElement !== $("#fText")) $("#fText").value = el.text;
+  document.querySelector('.tabs [data-tab="count"]').hidden = el.kind !== "counter";
+  if (tab === "count" && el.kind !== "counter") tab = "anim";
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  $("#tabAnim").hidden = tab !== "anim"; $("#tabStyle").hidden = tab !== "style"; $("#tabCount").hidden = tab !== "count";
+  if (tab === "count") $("#tabCount").innerHTML = countHTML(el);
+  else if (tab === "anim") $("#tabAnim").innerHTML = ["in","em","out"].map(ph => phaseHTML(el, ph)).join("");
+  else $("#tabStyle").innerHTML = styleHTML(el);
 }
-function changed(el, {retime=false} = {}){
+function changed(el, retime){
   syncNode(el);
-  if (retime) rebuildTimeline(); else { renderTimelineUI(); render(tl.currentTime); }
+  if (retime) renderTimeline(); else render();
   save();
 }
-$("#fText").addEventListener("input", e => { const el = cur(); if (!el) return; el.text = e.target.value || " "; changed(el); });
-$("#cEntrance").addEventListener("click", e => {
-  const b = e.target.closest("[data-entrance]"); const el = cur(); if (!b || !el) return;
-  const v = b.dataset.entrance;
-  if (v === "path" && !el.path){ startDraw(); return; }
-  el.entrance = v;
-  if (ENTRANCE_EASE[v]) el.ease = ENTRANCE_EASE[v];
-  if (v === "slam") el.dur = Math.min(el.dur, .6);
-  fillInspector(); changed(el, {retime:true});
-  if (v !== "none") play(Math.max(0, el.at * 1000 - 150));
+document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (!b) return; tab = b.dataset.tab; fillInspector(); });
+$("#fText").addEventListener("input", e => { const el = cur(); if (!el) return; el.text = e.target.value; changed(el, true); });
+
+/* Count tab */
+function previewCounter(el){ play(Math.max(0, inEnd(el) - .3)); }
+$("#tabCount").addEventListener("click", e => {
+  const el = cur(); if (!el || el.kind !== "counter") return;
+  const c = el.cnt, t = e.target, d = k => t.closest(`[data-${k}]`)?.dataset[k];
+  let v;
+  if ((v = d("cmode")) && v !== c.mode){
+    c.mode = v;
+    if (v === "countdown"){ c.endText = "GO!"; c.ring = false; c.fx = "confetti"; c.tick = "pop"; }
+    if (v === "timer"){ c.endText = "Time's up!"; c.ring = true; c.fx = "none"; c.prec = 0; }
+    if (v === "stopwatch"){ c.endText = ""; c.ring = false; c.fx = "none"; c.prec = 1; }
+  }
+  else if ((v = d("cpace"))) c.pace = +v;
+  else if ((v = d("cfmt"))) c.fmt = v;
+  else if ((v = d("ctick"))) c.tick = v;
+  else if ((v = d("cdur"))) c.dur = +v;
+  else if ((v = d("cprec"))) c.prec = +v;
+  else if ((v = d("cwarn"))) c.warnColor = v;
+  else if ((v = d("cstart"))) c.start = v;
+  else if ((v = d("cfx"))){ c.fx = v; fillInspector(); save(); if (v !== "none") fire(el, v); return; }
+  else return;
+  fillInspector(); changed(el, true); previewCounter(el);
 });
-$("#cEase").addEventListener("click", e => {
-  const b = e.target.closest("[data-ease]"); const el = cur(); if (!b || !el) return;
-  el.ease = b.dataset.ease; fillInspector(); changed(el, {retime:true}); play(Math.max(0, el.at * 1000 - 150));
+$("#tabCount").addEventListener("input", e => {
+  const el = cur(); if (!el || el.kind !== "counter") return;
+  const t = e.target;
+  if (t.dataset.cr === "pace"){ el.cnt.pace = +t.value; $("#paceLab").textContent = el.cnt.pace + "s"; changed(el, true); const s = document.querySelector(".csum"); if (s) s.textContent = counterSummary(el); }
+  else if (t.dataset.ct === "endText"){ el.cnt.endText = t.value.slice(0, 40); changed(el, true); }
+  else if (t.matches("[data-cwarn-custom]")){ el.cnt.warnColor = t.value; save(); }
 });
-$("#cFx").addEventListener("click", e => {
-  const b = e.target.closest("[data-fx]"); const el = cur(); if (!b || !el) return;
-  el.effect = b.dataset.fx; fillInspector(); save(); if (el.effect !== "none") fire(el);
+$("#tabCount").addEventListener("change", e => {
+  const el = cur(); if (!el || el.kind !== "counter") return;
+  const c = el.cnt, t = e.target;
+  if (t.dataset.c){
+    const k = t.dataset.c, v = +t.value;
+    if (k === "min" || k === "sec"){
+      const box = $("#tabCount");
+      const mm = +box.querySelector('[data-c="min"]').value || 0, ss = +box.querySelector('[data-c="sec"]').value || 0;
+      c.dur = clamp(Math.round(mm * 60 + ss), 1, 86400);
+    } else if (Number.isFinite(v)){
+      if (k === "step") c.step = clamp(Math.abs(v) || 1, .01, 99999);
+      else if (k === "warn") c.warn = clamp(Math.round(v), 0, 3600);
+      else if (k === "cap") c.cap = clamp(v, 0, 86400);
+      else c[k] = clamp(v, -99999, 99999);
+    }
+  } else if (t.dataset.cb){
+    const k = t.dataset.cb;
+    c[k] = k === "prec" ? (t.checked ? 1 : 0) : t.checked;
+  } else if (t.dataset.cr || t.dataset.ct){ fillInspector(); previewCounter(el); return; }
+  else return;
+  el.cnt = normCnt(c);
+  fillInspector(); changed(el, true); previewCounter(el);
 });
-$("#fAt").addEventListener("change", e => { const el = cur(); if (!el) return; el.at = clamp(r1(+e.target.value || 0), 0, 60); e.target.value = el.at; changed(el, {retime:true}); });
-$("#fDur").addEventListener("change", e => { const el = cur(); if (!el) return; el.dur = clamp(r1(+e.target.value || .2), .2, 30); e.target.value = el.dur; changed(el, {retime:true}); });
-$("#fRotate").addEventListener("change", e => { const el = cur(); if (!el) return; el.rotate = e.target.checked; save(); play(Math.max(0, el.at * 1000 - 150)); });
-$("#fSize").addEventListener("input", e => { const el = cur(); if (!el) return; el.size = +e.target.value; changed(el); });
-$("#colSw").addEventListener("click", e => { const b = e.target.closest("[data-col]"); const el = cur(); if (!b || !el) return; el.color = b.dataset.col; fillInspector(); changed(el); });
-$("#colSw").addEventListener("input", e => { if (!e.target.matches("[data-col-custom]")) return; const el = cur(); if (!el) return; el.color = e.target.value; changed(el); });
-$("#colSw").addEventListener("change", e => { if (e.target.matches("[data-col-custom]")) fillInspector(); });
-$("#bgSw").addEventListener("click", e => { const b = e.target.closest("[data-bg]"); if (!b) return; setBg(b.dataset.bg); });
+
+function setPhase(el, ph, v){
+  if (ph === "in"){
+    if (v === "path" && !el.path){ startPathDraw(); return; }
+    el.in.type = v; el.in.ease = IN[v].e; if (v !== "none") el.in.dur = IN[v].d;
+  } else if (ph === "em"){
+    const was = el.em.type; el.em.type = v;
+    if (v !== "none"){ el.em.dur = EM[v].d; el.em.loop = !!EM[v].loop; if (was === "none") el.em.at = r1(inEnd(el) + .15); }
+  } else {
+    const was = el.out.type; el.out.type = v;
+    if (v !== "none"){ el.out.dur = OUT[v].d; if (was === "none") el.out.at = r1(Math.max(inEnd(el), el.em.loop ? 0 : emEnd(el)) + 1.2); }
+  }
+  fillInspector(); changed(el, true);
+  if (v !== "none") play(Math.max(0, el[ph].at - .25));
+  else setPose();
+}
+$("#tabAnim").addEventListener("click", e => {
+  const el = cur(); if (!el) return;
+  const t = e.target;
+  const head = t.closest("[data-open]");
+  if (head){ const ph = head.dataset.open; openPh = openPh === ph ? null : ph; fillInspector(); return; }
+  const tile = t.closest(".tile");
+  if (tile){ setPhase(el, tile.dataset.ph, tile.dataset.v); return; }
+  const more = t.closest("[data-more]");
+  if (more){ moreOpen[more.dataset.more] = !moreOpen[more.dataset.more]; fillInspector(); return; }
+  const act = t.closest("[data-act]")?.dataset.act;
+  if (act === "draw"){ startPathDraw(); return; }
+  if (act === "autopath"){ el.path = autoPath(el); usePath(el); toast("Auto path. Tap it again for a different route."); return; }
+  if (act === "clearpath"){ el.path = null; el.in.type = "pop"; el.in.ease = IN.pop.e; el.in.dur = IN.pop.d; fillInspector(); changed(el, true); return; }
+  const ease = t.closest("[data-ease]");
+  if (ease){ el.in.ease = ease.dataset.ease; fillInspector(); changed(el, false); play(Math.max(0, el.in.at - .15)); return; }
+  const fx = t.closest("[data-fx]");
+  if (fx){ el.in.fx = fx.dataset.fx; fillInspector(); save(); if (el.in.fx !== "none") fire(el); return; }
+});
+$("#tabAnim").addEventListener("toggle", e => { if (e.target.matches(".fine")) fineOpen = e.target.open; }, true);
+$("#tabAnim").addEventListener("change", e => {
+  const el = cur(); if (!el) return;
+  const t = e.target;
+  if (t.dataset.num){
+    const [ph, key] = t.dataset.num.split(".");
+    el[ph][key] = key === "dur" ? clamp(r1(+t.value || .2), .2, 30) : clamp(r1(+t.value || 0), 0, 90);
+    t.value = el[ph][key]; changed(el, true); fillInspector(); return;
+  }
+  if (t.dataset.chk === "rotate"){ el.rotate = t.checked; save(); play(Math.max(0, el.in.at - .15)); }
+  if (t.dataset.chk === "loop"){ el.em.loop = t.checked; changed(el, true); fillInspector(); play(Math.max(0, el.em.at - .2)); }
+});
+$("#tabStyle").addEventListener("click", e => {
+  const el = cur(); if (!el) return;
+  const t = e.target;
+  const f = t.closest("[data-font]"); if (f){ el.font = f.dataset.font; fillInspector(); changed(el, false); return; }
+  const sh = t.closest("[data-shape]"); if (sh){ el.shape = sh.dataset.shape; fillInspector(); changed(el, true); return; }
+  const c = t.closest("[data-col]"); if (c){ el.color = c.dataset.col; fillInspector(); changed(el, true); return; }
+  if (t.closest("[data-act=replace]")){ replacing = el.id; $("#imgIn").click(); }
+});
+$("#tabStyle").addEventListener("input", e => {
+  const el = cur(); if (!el) return;
+  const t = e.target;
+  if (t.dataset.range === "size"){ el.size = +t.value; changed(el, false); }
+  if (t.dataset.range === "thick"){ el.thick = +t.value; changed(el, false); }
+  if (t.matches("[data-col-custom]")){ el.color = t.value; changed(el, false); }
+});
+$("#tabStyle").addEventListener("change", e => { if (e.target.matches("[data-col-custom]")){ fillInspector(); renderTimeline(); } });
+
+/* slide card */
+$("#cTrans").addEventListener("click", e => {
+  const b = e.target.closest("[data-trans]"); if (!b) return;
+  slide().trans = b.dataset.trans; fillInspector(); renderSlides(); save();
+  previewTransition();
+});
+$("#bgSw").addEventListener("click", e => { const b = e.target.closest("[data-bg]"); if (b) setBg(b.dataset.bg); });
 $("#bgSw").addEventListener("input", e => { if (e.target.matches("[data-bg-custom]")) setBg(e.target.value, true); });
 function setBg(c, live){
-  deck.bg = c; bgRect.fill(c); bgLayer.batchDraw();
-  document.documentElement.style.setProperty("--deckbg", c);
-  deck.elements.forEach(syncNode); render(tl.currentTime);
+  if (!okBg(c)) return;
+  slide().bg = c; applyBg();
+  slide().els.forEach(syncNode); render();
   if (!live) fillInspector();
   save();
 }
-$("#bDraw").addEventListener("click", startDraw);
-$("#bClearPath").addEventListener("click", () => { const el = cur(); if (!el) return; el.path = null; if (el.entrance === "path"){ el.entrance = "pop"; el.ease = "easeOutBack"; } fillInspector(); changed(el, {retime:true}); });
-$("#bPreview").addEventListener("click", () => { const el = cur(); if (el) play(Math.max(0, el.at * 1000 - 150)); });
-$("#bDup").addEventListener("click", () => {
+$("#cDeckFont").addEventListener("click", e => {
+  const b = e.target.closest("[data-dfont]"); if (!b) return;
+  deck.font = b.dataset.dfont;
+  deck.slides.forEach(s => s.els.forEach(el => { if (el.kind === "text") el.font = deck.font; }));
+  slide().els.forEach(syncNode); render(); fillInspector(); save();
+  loadFont(deck.font);
+  scheduleAllThumbs();
+});
+$("#dColSw").addEventListener("click", e => { const b = e.target.closest("[data-dcol]"); if (!b) return; doodle.color = b.dataset.dcol; fillInspector(); });
+$("#dColSw").addEventListener("input", e => { if (e.target.matches("[data-dcol-custom]")) doodle.color = e.target.value; });
+$("#dThick").addEventListener("input", e => doodle.thick = +e.target.value);
+$("#bDoodleDone").addEventListener("click", endDoodle);
+
+/* element actions */
+$("#bPreview").addEventListener("click", () => { const el = cur(); if (el) play(Math.max(0, el.in.at - .15)); });
+$("#bDup").addEventListener("click", dupEl);
+function dupEl(){
   const el = cur(); if (!el) return;
-  const copy = newEl(JSON.parse(JSON.stringify(Object.assign({}, el, {id: uid(), x: clamp(el.x + 60, 0, W), y: clamp(el.y + 60, 0, H), at: r1(el.at + .3)}))));
-  deck.elements.splice(deck.elements.indexOf(el) + 1, 0, copy);
-  makeNode(copy); restack(); rebuildTimeline(totalMs); select(copy.id); save();
+  const copy = normEl(JSON.parse(JSON.stringify(Object.assign({}, el, {id: uid(), x: el.x + 60, y: el.y + 60}))));
+  ["in","em","out"].forEach(ph => copy[ph].at = r1(copy[ph].at + .3));
+  const s = slide(); s.els.splice(s.els.indexOf(el) + 1, 0, copy);
+  makeNode(copy); restack(); renderTimeline(); select(copy.id); save();
+}
+$("#bFront").addEventListener("click", () => {
+  const el = cur(); if (!el) return;
+  const s = slide(); s.els.splice(s.els.indexOf(el), 1); s.els.push(el);
+  restack(); renderTimeline(); save(); toast("Brought to the front.");
 });
 $("#bDel").addEventListener("click", removeSelected);
 function removeSelected(){
   const el = cur(); if (!el) return;
-  const n = nodes.get(el.id); n.t.destroy(); n.g.destroy(); n.dot.destroy(); nodes.delete(el.id);
-  deck.elements = deck.elements.filter(x => x !== el);
-  select(null); rebuildTimeline(); save();
+  const n = nodes.get(el.id); n.k.destroy(); n.g.destroy(); n.dot.destroy(); nodes.delete(el.id);
+  slide().els = slide().els.filter(x => x !== el);
+  select(null); renderTimeline(); save();
 }
-function restack(){ deck.elements.forEach(el => nodes.get(el.id)?.t.moveToTop()); tr.moveToTop(); mainLayer.batchDraw(); }
+function restack(){ slide().els.forEach(el => nodes.get(el.id)?.k.moveToTop()); tr.moveToTop(); mainLayer.batchDraw(); }
 
-/* ---------------- adding ---------------- */
-$("#addForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const text = $("#addText").value.trim(); if (!text) return;
-  let end = 0; deck.elements.forEach(x => { if (x.entrance !== "none") end = Math.max(end, x.at + x.dur); });
-  const k = deck.elements.length, [x, y] = freeSpot();
-  const el = newEl({text, x, y, at: r1(Math.max(0, end - .2)), color: COLOURS[(k % 6)]});
-  deck.elements.push(el);
-  makeNode(el); restack(); rebuildTimeline(); select(el.id); save();
-  $("#addText").value = "";
-  play(Math.max(0, el.at * 1000 - 100));
-  hint("Nice. Now press Draw path to make it fly in.");
-  setTimeout(() => mode === "edit" && hint(""), 2600);
-});
-
-// Put new text where it overlaps least with what is already there.
+/* ---------------- adding things ---------------- */
+function nextAt(){ return r1(Math.max(0, slideEnd() - .2)); }
 function freeSpot(){
   let best = [W/2, H/2], bestD = -1;
   for (const gy of [450, 300, 600, 750, 160]) for (const gx of [800, 330, 1270]){
     let d = Infinity;
-    deck.elements.forEach(e => { d = Math.min(d, Math.hypot((e.x - gx) / 2.2, e.y - gy)); });
+    slide().els.forEach(e => { d = Math.min(d, Math.hypot((e.x - gx) / 2.2, e.y - gy)); });
     if (d > bestD + 1){ bestD = d; best = [gx, gy]; }
   }
   return best;
 }
+function addEl(el, msg){
+  if (mode !== "edit") setMode("edit");
+  slide().els.push(el);
+  makeNode(el); restack(); renderTimeline(); tab = el.kind === "counter" ? "count" : "anim"; select(el.id); fillInspector(); save();
+  play(Math.max(0, el.in.at - .1));
+  if (msg){ hint(msg); setTimeout(() => mode === "edit" && hint(""), 2800); }
+}
+$("#addForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const text = $("#addText").value.trim(); if (!text) return;
+  const [x, y] = freeSpot(), k = slide().els.length;
+  addEl(newEl({text, x, y, at: 0, color: COLOURS[k % 6], in: {type: "pop", at: nextAt(), dur: .7, ease: "easeOutBack", fx: "none"}}),
+    "Now pick how it comes in. Try Fly on path and draw a route.");
+  $("#addText").value = "";
+});
+$("#shapeGrid").innerHTML = Object.entries(SHAPES).map(([k, s]) => `<button data-add-shape="${k}" title="${s[0]}"><svg viewBox="-4 -4 108 108"><path d="${s[1]}" fill="#1d1b16" fill-rule="evenodd"/></svg></button>`).join("");
+$("#bShape").addEventListener("click", () => { const g = $("#shapeGrid"); g.hidden = !g.hidden; $("#bShape").classList.toggle("on", !g.hidden); $("#timerGrid").hidden = true; $("#bTimer").classList.remove("on"); });
+$("#shapeGrid").addEventListener("click", e => {
+  const b = e.target.closest("[data-add-shape]"); if (!b) return;
+  const [x, y] = freeSpot(), k = slide().els.length;
+  addEl(newEl({kind: "shape", text: "", shape: b.dataset.addShape, size: 220, x, y, color: COLOURS[(k + 1) % 7], in: {type: "pop", at: nextAt(), dur: .7, ease: "easeOutBack", fx: "none"}}));
+  $("#shapeGrid").hidden = true; $("#bShape").classList.remove("on");
+});
+let replacing = null;
+$("#bImage").addEventListener("click", () => { replacing = null; $("#imgIn").click(); });
+$("#imgIn").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const src = await shrinkImage(f);
+    if (replacing){
+      const el = slide().els.find(x => x.id === replacing);
+      if (el){ el.src = src; const n = nodes.get(el.id); imgFor(src, () => { syncNode(el); render(); queueThumb(); }); n.k.image(imgFor(src).img); syncNode(el); render(); save(); }
+    } else {
+      const [x, y] = freeSpot();
+      addEl(newEl({kind: "image", text: "", src, size: 480, x, y, in: {type: "zoom", at: nextAt(), dur: .8, ease: "easeOutExpo", fx: "none"}}));
+    }
+  } catch (_) { toast("That image couldn't be read."); }
+});
+function shrinkImage(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 1200 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth*k); c.height = Math.round(im.naturalHeight*k);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(/png|gif|webp|svg/.test(file.type) ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", .85));
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(); };
+    im.src = url;
+  });
+}
+$("#bDoodle").addEventListener("click", startDoodle);
+$("#timerGrid").innerHTML = CNT_PRESETS.map((p, i) => `<button data-preset="${i}">${esc(p[0])}<span>${esc(p[1])}</span></button>`).join("");
+$("#bTimer").addEventListener("click", () => { const g = $("#timerGrid"); g.hidden = !g.hidden; $("#bTimer").classList.toggle("on", !g.hidden); $("#shapeGrid").hidden = true; $("#bShape").classList.remove("on"); });
+$("#timerGrid").addEventListener("click", e => {
+  const b = e.target.closest("[data-preset]"); if (!b) return;
+  const p = CNT_PRESETS[+b.dataset.preset][2];
+  const [x, y] = slide().els.length ? freeSpot() : [W/2, H/2];
+  addEl(newEl({kind: "counter", text: "", font: "poster", size: p.mode === "timer" ? 170 : 230, x, y, color: "#1d1b16",
+    cnt: normCnt(p), in: {type: "pop", at: nextAt(), dur: .6, ease: "easeOutBack", fx: "none"}}));
+  $("#timerGrid").hidden = true; $("#bTimer").classList.remove("on");
+});
+
+/* ---------------- ✨ animate this slide for me ---------------- */
+const AUTO = [
+  {name: "Lively",    title: ["slam", "ripple"],  text: ["rise", "pop"],   thing: "pop",  gap: .3},
+  {name: "Flight",    title: ["path", "sparks"],  text: ["path"],          thing: "path", gap: .4},
+  {name: "Cinematic", title: ["decode", "none"],  text: ["fade", "rise"],  thing: "zoom", gap: .45},
+  {name: "Playful",   title: ["drop", "stars"],   text: ["pop", "spin"],   thing: "spin", gap: .28, float: true},
+];
+let autoI = 0;
+$("#bAuto").addEventListener("click", () => {
+  const s = slide();
+  if (!s.els.length){ toast("Add something to the slide first."); return; }
+  const st = AUTO[autoI++ % AUTO.length];
+  const order = s.els.slice().sort((a, b) => (Math.round(a.y / 60) - Math.round(b.y / 60)) || (a.x - b.x));
+  const title = s.els.filter(e => e.kind === "text").sort((a, b) => b.size - a.size)[0];
+  const seq = title ? [title].concat(order.filter(e => e !== title)) : order;
+  let t = 0, k = 0, inkAt = null;
+  seq.forEach(el => {
+    let type, fx = "none";
+    if (el.kind === "ink") type = "draw";
+    else if (el === title){ [type, fx] = st.title; }
+    else if (el.kind === "text") type = st.text[k++ % st.text.length];
+    else type = st.thing;
+    if (type === "path") el.path = autoPath(el);
+    el.in.type = type; el.in.ease = IN[type].e; el.in.dur = IN[type].d; el.in.fx = fx;
+    if (el.kind === "ink"){ if (inkAt === null) inkAt = t; el.in.at = r1(inkAt); el.in.dur = clamp(r1(nodes.get(el.id).inkLen / 1100 + .25), .3, 3); inkAt += el.in.dur; }
+    else el.in.at = r1(t);
+    if (st.float && (el.kind === "shape" || el.kind === "image")){ el.em.type = "float"; el.em.loop = true; el.em.dur = EM.float.d; el.em.at = r1(inEnd(el)); }
+    else if (el.em.type !== "none" && el.em.at < inEnd(el)) el.em.at = r1(inEnd(el) + .1);
+    if (el.out.type !== "none" && el.out.at < inEnd(el) + .5) el.out.at = r1(inEnd(el) + 1);
+    if (el.kind !== "ink") t += el === title ? Math.max(st.gap, el.in.dur * .7) : st.gap + (type === "path" ? .3 : 0);
+  });
+  s.els.forEach(syncNode); renderTimeline(); save();
+  $("#bAuto").textContent = "✨ Try another style";
+  play(0);
+  toast(`✨ ${st.name} style. Tap again for another.`);
+});
+
+/* ---------------- slide transitions ---------------- */
+function sameThing(a, b){
+  if (a.kind !== b.kind) return false;
+  if (a.kind === "text") return a.text.trim() === b.text.trim() && a.text.trim() !== "";
+  if (a.kind === "shape") return a.shape === b.shape;
+  if (a.kind === "image") return a.src === b.src;
+  if (a.kind === "counter") return a.cnt.mode === b.cnt.mode;
+  return JSON.stringify(a.points) === JSON.stringify(b.points);
+}
+function matchMorph(A, B){
+  const used = new Set(), map = new Map(), hide = [];
+  B.els.forEach(b => {
+    const a = A.els.find(a => !used.has(a.id) && a.out.type === "none" && sameThing(a, b));
+    if (a){ used.add(a.id); hide.push(a.id); map.set(b.id, {x: a.x, y: a.y, s: a.size / b.size, color: a.color}); }
+  });
+  return {map, hide};
+}
+function snapshotStage(hide = []){
+  const keepTr = tr.nodes(); tr.nodes([]);
+  guideLayer.visible(false);
+  const hidden = [];
+  hide.forEach(id => { const n = nodes.get(id); if (n && n.k.visible()){ n.k.visible(false); hidden.push(n.k); } });
+  const c = stage.toCanvas({pixelRatio: Math.min(2, window.devicePixelRatio || 1)});
+  hidden.forEach(k => k.visible(true)); guideLayer.visible(true); tr.nodes(keepTr);
+  c.className = "overlay";
+  return c;
+}
+function finishTransition(){ if (trAnim){ const t = trAnim; trAnim = null; t.a.pause(); t.done(); } }
+function runOverlay(c, kind){
+  finishTransition();
+  const frame = $("#frame"), st = $("#stage"), fw = frame.clientWidth;
+  frame.insertBefore(c, $("#fx"));
+  const done = () => { c.remove(); st.style.transform = ""; st.style.opacity = ""; };
+  let a;
+  if (kind === "push"){
+    a = anime.timeline({duration: 720, easing: "easeInOutCubic"}).add({targets: c, translateX: [0, -fw]}, 0).add({targets: st, translateX: [fw, 0]}, 0);
+  } else if (kind === "zoom"){
+    a = anime.timeline({duration: 700, easing: "easeInOutCubic"}).add({targets: c, scale: [1, 1.7], opacity: [1, 0]}, 0).add({targets: st, scale: [.75, 1], opacity: [0, 1]}, 0);
+  } else if (kind === "iris"){
+    const v = {r: 0};
+    a = anime({targets: v, r: 1, duration: 850, easing: "easeInOutCubic", update: () => {
+      const m = `radial-gradient(circle at 50% 50%, transparent ${(v.r*101).toFixed(2)}%, #000 ${(v.r*101 + .4).toFixed(2)}%)`;
+      c.style.webkitMaskImage = m; c.style.maskImage = m; }});
+  } else {
+    a = anime({targets: c, opacity: [1, 0], duration: kind === "magic" ? 480 : 650, easing: "easeInOutSine"});
+  }
+  const me = {a, done};
+  trAnim = me;
+  a.finished.then(() => { if (trAnim === me){ trAnim = null; done(); } });
+}
+/* Swap the stage to slide i, animating from whatever is on screen now. */
+function switchTo(i, animate){
+  finishTransition();
+  const kind = deck.slides[i].trans;
+  let c = null, mm = null;
+  if (animate && kind !== "none" && i !== si){
+    let hide = [];
+    if (kind === "magic"){ const r = matchMorph(slide(), deck.slides[i]); mm = r.map; hide = r.hide; }
+    c = snapshotStage(hide);
+  }
+  si = i; morphs = mm; sel = null;
+  buildNodes();
+  T = 0; L = 0; render();
+  if (c) runOverlay(c, kind);
+}
+function previewTransition(){
+  if (si === 0){ play(0); return; }
+  const target = si;
+  pause(); captureThumb();
+  si = target - 1; buildNodes(); T = slideEnd() + .01; L = T; render();
+  switchTo(target, true);
+  setMode("edit"); fillInspector();
+  play(0, true);
+}
 
 /* ---------------- presenting ---------------- */
 async function present(){
-  select(null); setMode("present");
+  if (mode === "doodle") endDoodle();
+  if (mode === "path") cancelDraw();
+  captureThumb();
+  select(null); pause(); setMode("present");
   document.body.classList.add("presenting");
   try { if ($("#stagewrap").requestFullscreen) await $("#stagewrap").requestFullscreen(); } catch (_) {}
   requestAnimationFrame(fit);
-  seekTo(0);
-  hint("Click or press Space to play · Esc to leave");
-  setTimeout(() => hint(""), 2400);
+  switchTo(si, false);
+  playTo(nextStop(0));
+  hint(matchMedia("(hover: none)").matches ? "Tap to go on · drag to draw a pointer line · ✕ to leave" : "Click or Space to go on · ← back · drag to point · Esc to leave");
+  setTimeout(() => hint(""), 2600);
 }
 function exitPresent(){
   if (mode !== "present") return;
+  finishTransition();
   document.body.classList.remove("presenting");
-  setMode("edit"); hint("");
+  playing = false; morphs = null; T = null;
+  laserLayer.getChildren(c => c !== ink).forEach(c => c.destroy()); laserLayer.batchDraw();
+  setMode("edit"); hint(""); updateCtl();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   requestAnimationFrame(fit);
-  seekTo(totalMs);
+  buildNodes(); render(); renderSlides(); renderTimeline(); fillInspector(); syncTransport();
 }
-function presentStep(){
-  hint("");
-  if (playing) seekTo(totalMs);           // skip to the end
-  else if (tl.currentTime >= totalMs - 20) seekTo(0);  // ready to run again
-  else play();
+function nextStop(t){ const s = slide().stops.find(x => x > t + .02); return s != null ? Math.min(s, slideEnd()) : slideEnd(); }
+function playTo(target){ playTarget = target; playing = true; lastFrame = 0; kick(); updatePresUI(); }
+function advance(){
+  if (trAnim){ finishTransition(); return; }
+  if (playing){ T = playTarget; L = Math.max(L, T); playing = false; render(); updatePresUI(); return; }   // skip ahead
+  const end = slideEnd();
+  if (T < end - 1e-3){ playTo(nextStop(T)); return; }
+  if (si < deck.slides.length - 1){ switchTo(si + 1, true); playTo(nextStop(0)); return; }
+  hint("That's the end · Esc to leave"); setTimeout(() => mode === "present" && hint(""), 2200);
+}
+function back(){
+  finishTransition();
+  if (si === 0){ switchTo(0, false); playTo(nextStop(0)); return; }
+  switchTo(si - 1, false);
+  T = slideEnd(); L = T; playing = false; render(); updatePresUI();
+}
+const slideCounters = () => slide().els.filter(e => e.kind === "counter");
+/* What the ▶/❚❚ button does right now: start anything waiting for ▶, else pause what runs, else resume, else restart. */
+function counterPlan(){
+  const cs = slideCounters().map(el => ({el, r: nodes.get(el.id)?.run})).filter(x => x.r);
+  const waiting = cs.filter(x => x.el.cnt.start === "manual" && !x.r.started);
+  if (waiting.length) return {act: "start", list: waiting, label: "▶ Start"};
+  const running = cs.filter(x => !x.r.paused && !x.r.done);
+  if (running.length) return {act: "pause", list: running, label: "❚❚ Pause"};
+  const paused = cs.filter(x => x.r.paused && !x.r.done);
+  if (paused.length) return {act: "resume", list: paused, label: "▶ Resume"};
+  return {act: "restart", list: cs, label: "↺ Again"};
+}
+function counterCtl(cmd){
+  if (!slideCounters().length) return;
+  const plan = cmd === "toggle" ? counterPlan() : {act: cmd, list: slideCounters().map(el => ({el, r: nodes.get(el.id)?.run})).filter(x => x.r)};
+  plan.list.forEach(({el, r}) => {
+    const st0 = inEnd(el);
+    if (plan.act === "start"){ r.started = true; r.paused = false; r.acc = Math.max(0, L - st0); }
+    else if (plan.act === "pause"){ r.paused = true; r.pausedAt = L; }
+    else if (plan.act === "resume"){ r.acc += L - r.pausedAt; r.paused = false; }
+    else if (plan.act === "restart"){ r.started = true; r.paused = false; r.acc = Math.max(0, L - st0); r.bonus = 0; r.lastK = null; r.done = false; }
+    else if (plan.act === "plus" && el.cnt.mode === "timer"){
+      const e = (r.paused ? r.pausedAt : L) - r.acc - st0;
+      r.bonus = Math.max(r.bonus + 30, e - el.cnt.dur + 30);
+      if (el.cnt.start === "manual" && !r.started){ /* not started yet: just make it longer */ }
+    }
+  });
+  render(); updateCtl();
+  if (plan.act === "plus"){ hint("+30 seconds"); setTimeout(() => mode === "present" && hint(""), 1200); }
+}
+function updateCtl(){
+  const cs = slideCounters(), show = mode === "present" && cs.length > 0;
+  $("#cpill").hidden = !show;
+  if (!show) return;
+  $("#ccToggle").textContent = counterPlan().label;
+  $("#ccPlus").hidden = !cs.some(e => e.cnt.mode === "timer");
+}
+$("#cpill").addEventListener("click", e => { const b = e.target.closest("[data-cc]"); if (b){ e.stopPropagation(); counterCtl(b.dataset.cc); } });
+function updatePresUI(){
+  updateCtl();
+  $("#pnum").textContent = `${si + 1} / ${deck.slides.length}`;
+  $("#pbarFill").style.width = ((si + 1) / deck.slides.length * 100) + "%";
+  const waiting = mode === "present" && !playing && T !== null && T < slideEnd() - 1e-3;
+  $("#pwait").classList.toggle("show", waiting);
 }
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && mode === "present") exitPresent(); requestAnimationFrame(fit); });
-$("#stagewrap").addEventListener("click", () => { if (mode === "present") presentStep(); });
 $("#bPresent").addEventListener("click", present);
+$("#bExitPres").addEventListener("click", e => { e.stopPropagation(); exitPresent(); });
+
+/* tap to go on, drag to draw a glowing pointer line that fades */
+let pd = null, ghost = null;
+function toStage(e){ const r = $("#frame").getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]; }
+$("#stagewrap").addEventListener("pointerdown", e => {
+  if (mode !== "present" || e.target.closest(".pres-x, .cpill")) return;
+  pd = {x: e.clientX, y: e.clientY, p: toStage(e)}; ghost = null;
+});
+$("#stagewrap").addEventListener("pointermove", e => {
+  if (mode !== "present" || !pd) return;
+  if (!ghost && Math.hypot(e.clientX - pd.x, e.clientY - pd.y) > 9){
+    ghost = new Konva.Line({points: pd.p.concat(toStage(e)), stroke: "#ff2d55", strokeWidth: 11, lineCap: "round", lineJoin: "round", tension: .35,
+      shadowColor: "#ff2d55", shadowBlur: 22, opacity: .95});
+    laserLayer.add(ghost);
+  } else if (ghost) ghost.points(ghost.points().concat(toStage(e)));
+  laserLayer.batchDraw();
+});
+$("#stagewrap").addEventListener("pointerup", e => {
+  if (mode !== "present" || !pd) return;
+  if (ghost){
+    const g = ghost, v = {o: .95};
+    anime({targets: v, o: 0, delay: 900, duration: 700, easing: "easeInSine", update: () => { g.opacity(v.o); laserLayer.batchDraw(); }, complete: () => { g.destroy(); laserLayer.batchDraw(); }});
+  } else if (!e.target.closest(".pres-x, .cpill")) advance();
+  pd = null; ghost = null;
+});
 
 /* ---------------- keyboard ---------------- */
 document.addEventListener("keydown", e => {
   const typing = e.target.matches("input, textarea");
   if (mode === "present"){
     if (e.key === "Escape") exitPresent();
-    else if ([" ", "ArrowRight", "Enter", "PageDown"].includes(e.key)){ e.preventDefault(); presentStep(); }
+    else if ([" ", "ArrowRight", "Enter", "PageDown", "ArrowDown"].includes(e.key)){ e.preventDefault(); advance(); }
+    else if (["ArrowLeft", "PageUp", "ArrowUp", "Backspace"].includes(e.key)){ e.preventDefault(); back(); }
+    else if (e.key === "Home"){ switchTo(0, false); playTo(nextStop(0)); }
+    else if (e.key === "t" || e.key === "T") counterCtl("toggle");
+    else if (e.key === "r" || e.key === "R") counterCtl("restart");
     return;
   }
-  if (e.key === "Escape"){ if (mode === "draw") cancelDraw(); else if (!typing) select(null); return; }
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && (e.key === "z" || e.key === "Z") && !typing){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && (e.key === "y" || e.key === "Y") && !typing){ e.preventDefault(); redo(); return; }
+  if (e.key === "Escape"){
+    if (mode === "path") cancelDraw(); else if (mode === "doodle") endDoodle(); else if (!typing) select(null);
+    $("#menu").open = false; return;
+  }
   if (typing) return;
+  if (mod && (e.key === "d" || e.key === "D")){ e.preventDefault(); dupEl(); return; }
   if (e.key === " "){ e.preventDefault(); playing ? pause() : play(); }
-  else if ((e.key === "p" || e.key === "P") && sel){ e.preventDefault(); startDraw(); }
+  else if ((e.key === "p" || e.key === "P") && sel){ e.preventDefault(); startPathDraw(); }
   else if ((e.key === "Delete" || e.key === "Backspace") && sel){ e.preventDefault(); removeSelected(); }
+  else if (e.key === "PageDown") goEdit(si + 1);
+  else if (e.key === "PageUp") goEdit(si - 1);
 });
 
-/* ---------------- save, open, share ---------------- */
-function snapshot(){ return {app: "motion-studio", v: 1, bg: deck.bg, elements: deck.elements.map(e => ({...e}))}; }
-let saveT = 0;
-function save(){ clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(snapshot())); } catch (_) {} }, 250); }
-function load(d){
-  if (!d || !Array.isArray(d.elements)) throw new Error("Not a Motion Studio deck");
-  if (playing) pause();
-  deck = {bg: typeof d.bg === "string" ? d.bg : "#ffffff", elements: d.elements.map(e => newEl(e))};
-  sel = null; buildNodes(); setMode("edit"); fillInspector(); rebuildTimeline(null);
+/* ---------------- save, undo, open, share ---------------- */
+let hist = [], hi = -1, saveT = 0;
+function serial(){ return JSON.stringify(deck); }
+function save(){ clearTimeout(saveT); saveT = setTimeout(commit, 250); queueThumb(); }
+function commit(){
+  const s = serial();
+  if (hist[hi] === s) return;
+  hist = hist.slice(0, hi + 1); hist.push(s);
+  if (hist.length > 80) hist.shift();
+  hi = hist.length - 1;
+  persist(s); syncUndo();
 }
-const b64u = bytes => { let s = ""; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+function persist(s){ try { localStorage.setItem(STORE, s); } catch (_) { toast("This browser is out of room. Save the deck as a file so you don't lose it.", 4000); } }
+function syncUndo(){ $("#bUndo").disabled = hi <= 0; $("#bRedo").disabled = hi >= hist.length - 1; }
+function restore(s){
+  const keepSel = sel;
+  deck = normDeck(JSON.parse(s));
+  si = clamp(si, 0, deck.slides.length - 1);
+  sel = slide().els.some(e => e.id === keepSel) ? keepSel : null;
+  T = null; playing = false; morphs = null;
+  buildNodes(); setMode("edit"); renderSlides(); renderTimeline(); fillInspector(); syncUndo();
+  persist(s); queueThumb();
+}
+function undo(){ clearTimeout(saveT); commit(); if (hi <= 0) return; hi--; restore(hist[hi]); toast("Undone."); }
+function redo(){ if (hi >= hist.length - 1) return; hi++; restore(hist[hi]); toast("Redone."); }
+$("#bUndo").addEventListener("click", undo);
+$("#bRedo").addEventListener("click", redo);
+
+function load(d){
+  pause(); finishTransition();
+  deck = normDeck(d);
+  si = 0; sel = null; T = null; morphs = null;
+  Object.keys(thumbs).forEach(k => delete thumbs[k]);
+  buildNodes(); setMode("edit"); fillInspector(); renderTimeline(); renderSlides();
+  captureAllThumbs();
+}
+const b64u = bytes => { let s = ""; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const unb64u = str => { const s = atob(str.replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(s, c => c.charCodeAt(0)); };
 async function pack(obj){
   const bytes = new TextEncoder().encode(JSON.stringify(obj));
@@ -852,58 +2175,102 @@ async function unpack(s){
   }
   return JSON.parse(new TextDecoder().decode(bytes));
 }
-$("#bShare").addEventListener("click", async () => {
-  const url = location.href.split("#")[0] + "#deck=" + await pack(snapshot());
-  try { await navigator.clipboard.writeText(url); toast("Link copied. Whoever opens it gets their own copy of this deck."); }
+async function shareLink(){
+  const url = location.href.split("#")[0] + "#deck=" + await pack(deck);
+  if (url.length > 60000) toast("Heads up: images make this link very long. Saving as a file is more reliable.", 4500);
+  try { await navigator.clipboard.writeText(url); if (url.length <= 60000) toast("Link copied. Whoever opens it gets their own copy of the deck."); }
   catch (_) { history.replaceState(null, "", url); toast("The link is in your address bar. Copy it from there.", 4000); }
-});
-$("#bSave").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(snapshot(), null, 1)], {type: "application/json"});
+}
+function saveFile(){
+  const blob = new Blob([JSON.stringify(deck, null, 1)], {type: "application/json"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "motion-studio-deck.json";
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   toast("Saved motion-studio-deck.json");
+}
+$("#menu").addEventListener("click", e => {
+  const b = e.target.closest("[data-m]"); if (!b) return;
+  $("#menu").open = false;
+  const m = b.dataset.m;
+  if (m === "new"){ load({font: deck.font, slides: [{bg: "#ffffff", trans: "none", els: []}]}); save(); toast("Fresh deck. Undo brings the old one back."); }
+  else if (m === "demo"){ load(demo()); save(); setTimeout(() => play(0), 300); }
+  else if (m === "open") $("#fileIn").click();
+  else if (m === "save") saveFile();
+  else if (m === "share") shareLink();
 });
-$("#bOpen").addEventListener("click", () => $("#fileIn").click());
+document.addEventListener("click", e => { if (!e.target.closest("#menu")) $("#menu").open = false; });
 $("#fileIn").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   try { load(JSON.parse(await f.text())); save(); toast("Opened " + f.name); } catch (_) { toast("That file isn't a Motion Studio deck."); }
 });
-$("#bNew").addEventListener("click", e => {
-  const b = e.currentTarget;
-  if (b.dataset.armed){ delete b.dataset.armed; b.classList.remove("warn"); b.textContent = "New"; load({bg: deck.bg, elements: []}); save(); toast("Blank stage. Add something on the right."); return; }
-  b.dataset.armed = "1"; b.classList.add("warn"); b.textContent = "Clear all?";
-  setTimeout(() => { if (b.dataset.armed){ delete b.dataset.armed; b.classList.remove("warn"); b.textContent = "New"; } }, 3000);
-});
 
-/* ---------------- the demo deck you see first ---------------- */
+/* ---------------- the demo deck ---------------- */
 function rel(points, x, y){ return points.map(p => [p[0] - x, p[1] - y]); }
+function squiggle(w, amp){ const pts = []; for (let i = 0; i <= 24; i++){ const x = -w/2 + w*i/24; pts.push([Math.round(x), Math.round(Math.sin(i/24*Math.PI*3)*amp)]); } return pts; }
 function demo(){
-  return {bg: "#ffffff", elements: [
-    newEl({text: "Meet the teams", x: 800, y: 190, size: 120, color: "#1d1b16", entrance: "slam", ease: "easeOutExpo", at: 0, dur: .55, effect: "ripple"}),
-    newEl({text: "Rockets 🚀", x: 470, y: 520, size: 92, color: "#ff4d2e", entrance: "path", ease: "easeInOutCubic", at: .7, dur: 1.9, effect: "sparks",
-      path: rel([[-160,960],[140,860],[360,760],[560,600],[610,430],[470,350],[330,430],[380,560],[470,520]], 470, 520)}),
-    newEl({text: "Owls 🦉", x: 1140, y: 520, size: 92, color: "#2453ff", entrance: "path", ease: "easeOutBack", at: 1.5, dur: 1.6, effect: "sparks",
-      path: rel([[1780,-90],[1560,120],[1340,170],[1160,280],[1060,400],[1140,520]], 1140, 520)}),
-    newEl({text: "Tigers 🐯", x: 800, y: 700, size: 92, color: "#0f9d6b", entrance: "path", ease: "easeOutElastic(1, .55)", at: 2.4, dur: 1.5, effect: "confetti",
-      path: rel([[800,1000],[790,860],[800,700]], 800, 700), rotate: false}),
-    newEl({text: "Tap a name, then Draw path, and make it yours", x: 800, y: 840, size: 34, color: "#716b5e", entrance: "type", ease: "linear", at: 3.6, dur: 1.4, effect: "none"}),
+  const S = (o) => o;
+  return {font: "modern", slides: [
+    S({bg: "#ffffff", trans: "none", stops: [], els: [
+      {kind: "shape", shape: "burst", x: 1290, y: 210, size: 210, color: "#ffb000", in: {type: "spin", at: 1.3, dur: 1, ease: "easeOutBack"}, em: {type: "float", at: 2.3, dur: 2.4, loop: true}},
+      {kind: "text", text: "Motion Studio", x: 800, y: 360, size: 170, color: "#1d1b16", in: {type: "slam", at: 0, dur: .55, ease: "easeOutExpo", fx: "ripple"}},
+      {kind: "ink", x: 800, y: 470, size: 860, w0: 860, h0: 36, thick: 11, color: "#ff4d2e", points: squiggle(860, 18), in: {type: "draw", at: .6, dur: 1, ease: "easeInOutSine"}},
+      {kind: "text", text: "Draw it. Time it. Present it.", x: 800, y: 590, size: 62, color: "#2453ff", font: "tech", in: {type: "decode", at: 1.2, dur: 1.3, ease: "linear"}},
+      {kind: "text", text: "Click to begin →", x: 800, y: 790, size: 34, color: "#716b5e", in: {type: "fade", at: 2.8, dur: .8, ease: "easeInOutSine"}, em: {type: "pulse", at: 3.6, dur: 1.4, loop: true}},
+    ]}),
+    S({bg: "#fbf6ea", trans: "push", stops: [.8], els: [
+      {kind: "text", text: "Meet the teams", x: 800, y: 170, size: 116, color: "#1d1b16", in: {type: "rise", at: 0, dur: .7, ease: "easeOutExpo"}},
+      {kind: "text", text: "Rockets 🚀", x: 470, y: 520, size: 92, color: "#ff4d2e", in: {type: "path", at: 1, dur: 1.9, ease: "easeInOutCubic", fx: "sparks"},
+        path: rel([[-160,960],[140,860],[360,760],[560,600],[610,430],[470,350],[330,430],[380,560],[470,520]], 470, 520)},
+      {kind: "text", text: "Owls 🦉", x: 1140, y: 520, size: 92, color: "#2453ff", in: {type: "path", at: 1.8, dur: 1.6, ease: "easeOutBack", fx: "sparks"},
+        path: rel([[1780,-90],[1560,120],[1340,170],[1160,280],[1060,400],[1140,520]], 1140, 520)},
+      {kind: "text", text: "Tigers 🐯", x: 800, y: 720, size: 92, color: "#0f9d6b", rotate: false, in: {type: "path", at: 2.7, dur: 1.5, ease: "easeOutElastic(1, .55)", fx: "confetti"},
+        path: rel([[800,1000],[790,860],[800,720]], 800, 720)},
+    ]}),
+    S({bg: "#fbf6ea", trans: "magic", stops: [1.6], els: [
+      {kind: "text", text: "And the winner is…", x: 800, y: 200, size: 84, color: "#716b5e", font: "classic", in: {type: "type", at: .3, dur: 1.2, ease: "linear"}},
+      {kind: "text", text: "Rockets 🚀", x: 800, y: 480, size: 200, color: "#ff4d2e", in: {type: "pop", at: 1.7, dur: 1, ease: "easeOutBack", fx: "fireworks"}, em: {type: "heartbeat", at: 3, dur: 1, loop: false}},
+      {kind: "text", text: "Owls 🦉", x: 360, y: 790, size: 56, color: "#2453ff", out: {type: "none"}},
+      {kind: "text", text: "Tigers 🐯", x: 1240, y: 790, size: 56, color: "#0f9d6b"},
+      {kind: "shape", shape: "star", x: 330, y: 430, size: 120, color: "#ffb000", in: {type: "spin", at: 2.4, dur: .9, ease: "easeOutBack", fx: "stars"}, em: {type: "glow", at: 3.3, dur: 1.4, loop: true}},
+      {kind: "shape", shape: "star", x: 1270, y: 430, size: 120, color: "#ffb000", in: {type: "spin", at: 2.6, dur: .9, ease: "easeOutBack", fx: "stars"}, em: {type: "glow", at: 3.5, dur: 1.4, loop: true}},
+    ].map(e => (e.text === "Owls 🦉" || e.text === "Tigers 🐯") ? Object.assign(e, {in: {type: "pop", at: 0, dur: .6, ease: "easeOutBack"}}) : e)}),
+    S({bg: "#fff8d9", trans: "zoom", stops: [], els: [
+      {kind: "text", text: "Quick-fire round", x: 800, y: 130, size: 92, color: "#1d1b16", in: {type: "rise", at: 0, dur: .7, ease: "easeOutExpo"}},
+      {kind: "counter", font: "poster", x: 450, y: 500, size: 300, color: "#ff4d2e", in: {type: "pop", at: .5, dur: .6, ease: "easeOutBack"},
+        cnt: {mode: "countdown", from: 3, to: 1, step: 1, pace: 1, endText: "Go!", tick: "punch", fx: "fireworks"}},
+      {kind: "counter", font: "poster", x: 1150, y: 500, size: 150, color: "#2453ff", in: {type: "zoom", at: 1, dur: .7, ease: "easeOutExpo"},
+        cnt: {mode: "timer", dur: 30, ring: true, warn: 10, endText: "Time's up!", start: "manual"}},
+      {kind: "text", text: "Countdown starts by itself · the timer waits for ▶ Start (or T)", x: 800, y: 830, size: 30, color: "#716b5e", in: {type: "fade", at: 1.6, dur: .8, ease: "easeInOutSine"}},
+    ]}),
+    S({bg: "g:#e0f0ff,#f3e8ff", trans: "iris", stops: [], els: [
+      {kind: "text", text: "Your turn ✍️", x: 800, y: 300, size: 140, color: "#1d1b16", font: "hand", in: {type: "drop", at: 0, dur: 1.1, ease: "easeOutBounce", fx: "confetti"}, em: {type: "wobble", at: 1.4, dur: .8}},
+      {kind: "text", text: "Tap any slide on the left. Tap anything on it.\nPick how it comes in. Draw its path. Press Present.", x: 800, y: 560, size: 46, color: "#2453ff", in: {type: "fade", at: 1, dur: 1, ease: "easeInOutSine"}},
+      {kind: "shape", shape: "heart", x: 800, y: 760, size: 110, color: "#e8308a", in: {type: "pop", at: 1.9, dur: .7, ease: "easeOutBack"}, em: {type: "heartbeat", at: 2.6, dur: 1.2, loop: true}, out: {type: "none"}},
+    ]}),
   ]};
+}
+
+/* ---------------- fonts ---------------- */
+const fontLoaded = {};
+function loadFont(id){
+  const F = FONTS[id]; if (!F || fontLoaded[id] || !document.fonts || !document.fonts.load) return;
+  fontLoaded[id] = true;
+  document.fonts.load(F.probe).then(() => { slide().els.forEach(syncNode); render(); scheduleAllThumbs(); }).catch(() => {});
 }
 
 /* ---------------- start ---------------- */
 async function boot(){
-  let d = null;
+  let d = null, shared = false;
   const m = location.hash.match(/deck=([^&]+)/);
-  if (m){ try { d = await unpack(m[1]); history.replaceState(null, "", location.pathname + location.search); toast("Opened a shared deck. It's your copy now."); } catch (_) { toast("That share link looks broken."); } }
-  if (!d){ try { const s = localStorage.getItem(STORE); if (s) d = JSON.parse(s); } catch (_) {} }
-  try { load(d || demo()); } catch (_) { load(demo()); }
-  if (d) save();
+  if (m){ try { d = await unpack(m[1]); shared = true; history.replaceState(null, "", location.pathname + location.search); } catch (_) { toast("That share link looks broken."); } }
+  if (!d){ try { const s = localStorage.getItem(STORE) || localStorage.getItem(STORE_V1); if (s) d = JSON.parse(s); } catch (_) {} }
+  try { deck = normDeck(d || demo()); } catch (_) { deck = normDeck(demo()); }
   fit();
-  // Play the deck once on open so the idea lands straight away.
+  buildNodes(); setMode("edit"); fillInspector(); renderTimeline(); renderSlides(); syncTransport();
+  captureAllThumbs();
+  commit();
+  if (shared) toast("Opened a shared deck. It's your copy now.");
   setTimeout(() => play(0), 450);
-  if (document.fonts && document.fonts.load){
-    document.fonts.load('800 80px "Bricolage Grotesque"').then(() => { deck.elements.forEach(syncNode); render(tl.currentTime); }).catch(() => {});
-  }
+  Object.keys(FONTS).forEach(loadFont);
 }
 boot();
 })();
