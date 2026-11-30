@@ -83,8 +83,8 @@ body[data-mode=doodle] .frame{box-shadow:0 0 0 3px var(--violet),0 22px 44px -22
 .add{display:flex;gap:8px}
 .add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-weight:600}
 .add input:focus,textarea:focus,.two input:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:transparent}
-.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
-.qbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 6px;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center;gap:6px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.qbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;font-weight:700;font-size:.82rem;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
 .qbtn:hover{border-color:var(--ink)}
 .qbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .qbtn svg{width:16px;height:16px}
@@ -127,9 +127,28 @@ details.more[open] summary::before{content:"▾ ";}
 .oss a{color:var(--muted)}
 
 /* tabs */
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:#f1ece1;border-radius:11px;padding:3px;margin:12px 0 4px}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#f1ece1;border-radius:11px;padding:3px;margin:12px 0 4px}
 .tabs button{border:0;background:none;border-radius:9px;padding:7px;font-weight:700;font-size:.88rem;color:var(--muted)}
 .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(50,35,10,.15)}
+
+/* counters */
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.presets button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;text-align:left;font-weight:700;font-size:.85rem}
+.presets button span{display:block;font-weight:400;font-size:.74rem;color:var(--muted)}
+.presets button:hover{border-color:var(--ink)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.three label,.two label{font-size:.8rem;color:var(--muted);font-weight:600}
+.three input{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.txt{display:block;width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;font-weight:700}
+.three input:focus,.txt:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:transparent}
+.csum{background:#f4efe4;border-radius:10px;padding:8px 10px;margin-top:10px;color:var(--ink)}
+.inl{width:64px!important;display:inline-block!important;margin:0 4px!important;padding:4px 8px!important}
+.cpill{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:4px;background:rgba(29,27,22,.78);border-radius:99px;padding:4px;z-index:8;opacity:.4;transition:opacity .2s}
+.cpill:hover{opacity:1}
+.cpill button{border:0;background:none;color:#fff;font-weight:700;font-size:.85rem;padding:7px 13px;border-radius:99px}
+.cpill button:hover{background:rgba(255,255,255,.16)}
+@media (hover:none){ .cpill{opacity:.85} }
+.seg.run{background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--c);cursor:default}
 
 /* phases (in / while on / out) */
 .phase{border:1px solid var(--line);border-radius:12px;margin-top:8px;background:#fff;overflow:hidden}
@@ -315,6 +334,7 @@ body.presenting .pres-ui{display:block}
       <div class="pbar"><i id="pbarFill"></i></div>
       <span class="pwait" id="pwait">Click to continue</span>
       <span class="pnum" id="pnum"></span>
+      <div class="cpill" id="cpill" hidden><button data-cc="toggle" id="ccToggle">❚❚ Pause</button><button data-cc="restart">↺ Restart</button><button data-cc="plus" id="ccPlus">+30 s</button></div>
       <button class="pres-x" id="bExitPres" aria-label="Stop presenting">✕</button>
     </div>
   </section>
@@ -344,8 +364,10 @@ body.presenting .pres-ui{display:block}
         <button class="qbtn" id="bShape"><svg viewBox="0 0 100 100"><path d="M50 4l13 30 33 3-25 22 8 33-29-18-29 18 8-33L4 37l33-3z" fill="currentColor"/></svg>Shape</button>
         <button class="qbtn" id="bImage"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><circle cx="5.5" cy="6.5" r="1.3"/><path d="m2 12 4-4 3 3 2-2 3.5 3.5"/></svg>Image</button>
         <button class="qbtn" id="bDoodle"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 13c2-1 2.5-5 5-5s2 3.5 4.5 3 2.5-3.5 3.5-4.5"/></svg>Doodle</button>
+        <button class="qbtn" id="bTimer"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="9" r="5.5"/><path d="M8 9V6.2M6.3 1.8h3.4M12.4 4.2l1-1"/></svg>Timer</button>
       </div>
       <div class="shapegrid" id="shapeGrid" hidden></div>
+      <div class="presets" id="timerGrid" hidden></div>
       <input type="file" id="imgIn" accept="image/*" hidden>
     </div>
 
@@ -367,12 +389,12 @@ body.presenting .pres-ui{display:block}
       <details class="more">
         <summary>How it works</summary>
         <ol class="howto">
-          <li><b>Add</b> text, a shape, an image, or a doodle.</li>
+          <li><b>Add</b> text, a shape, an image, a doodle, or a countdown, timer or stopwatch.</li>
           <li>Tap it, then pick how it <b>comes in</b>, what it does <b>while it's on</b>, and how it <b>leaves</b>.</li>
           <li>Pick <b>Fly on path</b> and sketch any route with your finger or mouse.</li>
           <li>Slide the bars in the timeline to set <b>when</b>. Add a <b>click-pause</b> so the slide waits for you.</li>
           <li><b>Duplicate</b> a slide, move things on the copy, and <b>Magic Move</b> glides them there.</li>
-          <li><b>Present</b>: click or <span class="kbd">Space</span> to go on, <span class="kbd">←</span> to go back. Drag while presenting to draw a glowing pointer line.</li>
+          <li><b>Present</b>: click or <span class="kbd">Space</span> to go on, <span class="kbd">←</span> to go back. Drag while presenting to draw a glowing pointer line. <span class="kbd">T</span> starts or pauses timers, <span class="kbd">R</span> restarts them.</li>
         </ol>
       </details>
       <p class="oss">Free and open source. Built with <a href="https://konvajs.org" target="_blank" rel="noopener">Konva</a> (MIT), <a href="https://animejs.com" target="_blank" rel="noopener">Anime.js</a> (MIT), <a href="https://github.com/catdad/canvas-confetti" target="_blank" rel="noopener">canvas-confetti</a> (ISC) and <a href="https://sortablejs.github.io/Sortable/" target="_blank" rel="noopener">SortableJS</a> (MIT). No backend: your deck stays in this browser until you save or share it.</p>
@@ -391,9 +413,11 @@ body.presenting .pres-ui{display:block}
     <div class="card" id="insp" hidden>
       <textarea id="fText" rows="2" aria-label="Text"></textarea>
       <div class="tabs" role="tablist">
+        <button data-tab="count" role="tab" hidden>Count</button>
         <button data-tab="anim" class="on" role="tab">Animate</button>
         <button data-tab="style" role="tab">Style</button>
       </div>
+      <div id="tabCount" hidden></div>
       <div id="tabAnim"></div>
       <div id="tabStyle" hidden></div>
       <div class="actions">
@@ -487,7 +511,7 @@ const OUT = {
 const LISTS = {in: IN, em: EM, out: OUT};
 const FAVS = {
   in: {text:["path","pop","slam","rise","type","decode"], ink:["draw","path","pop","fade","zoom","rise"],
-       shape:["path","pop","slam","spin","drop","zoom"], image:["path","pop","zoom","rise","flip","fade"]},
+       shape:["path","pop","slam","spin","drop","zoom"], image:["path","pop","zoom","rise","flip","fade"], counter:["pop","slam","zoom","rise","drop","fade"]},
   em: ["none","pulse","shake","hop","float","glow"],
   out:["none","fade","shrink","lift","fall","burst"],
 };
@@ -502,7 +526,20 @@ const TRANS_NOTE = {
 };
 const COLOURS = ["#1d1b16","#ff4d2e","#2453ff","#0f9d6b","#ffb000","#b04bff","#e8308a","#ffffff"];
 const BGS = ["#ffffff","#fbf6ea","#eef3ff","#effaf3","#fff1f4","#fff8d9","g:#fff1e6,#ffd6e0","g:#e0f0ff,#f3e8ff","g:#e9fbe5,#e0f4ff","#1d1b16","g:#0b1640,#3a1f7a"];
-const KINDS = ["text","shape","image","ink"];
+const KINDS = ["text","shape","image","ink","counter"];
+/* Counters: countdown (discrete counts at a pace), timer (real-time clock down), stopwatch (clock up). */
+const CNT_DEF = {mode: "countdown", from: 10, to: 1, step: 1, pace: 1, fmt: "num", endText: "GO!", tick: "pop", fx: "confetti",
+  dur: 60, warn: 10, warnOn: true, warnColor: "#ff4d2e", prec: 0, cap: 0, start: "auto", sound: true, ring: false};
+const CNT_MODES = [["countdown","Countdown"],["timer","Timer"],["stopwatch","Stopwatch"]];
+const CNT_TICKS = [["none","Nothing"],["pop","Pop"],["flip","Flip"],["slide","Drop in"],["punch","Punch"]];
+const CNT_PRESETS = [
+  ["10 → 1, GO!", "Classic countdown", {mode: "countdown", from: 10, to: 1, step: 1, pace: 1, endText: "GO!", tick: "pop", fx: "confetti"}],
+  ["3 · 2 · 1", "Big, punchy, fireworks", {mode: "countdown", from: 3, to: 1, step: 1, pace: 1, endText: "Go!", tick: "punch", fx: "fireworks"}],
+  ["Roll up 0 → 100", "For a big number reveal", {mode: "countdown", from: 0, to: 100, step: 1, pace: .03, endText: "", tick: "none", fx: "sparks", sound: false}],
+  ["Timer 1:00", "With a draining ring", {mode: "timer", dur: 60, ring: true, endText: "Time's up!", fx: "none"}],
+  ["Timer 5:00", "For activities", {mode: "timer", dur: 300, ring: true, endText: "Time's up!", fx: "none"}],
+  ["Stopwatch", "Counts up in tenths", {mode: "stopwatch", prec: 1, cap: 0, endText: "", fx: "none", sound: false, tick: "none"}],
+];
 const MORPH = .9;
 const GLYPHS = "▓▒░#%&@$*+=<>/\\01ΔΣΩ";
 
@@ -593,7 +630,23 @@ function normEl(o){
   if (typeof e.in.ease !== "string" || !/^[\w(). ,-]+$/.test(e.in.ease)) e.in.ease = IN[e.in.type].e;
   for (const ph of ["in","em","out"]){ e[ph].at = num(e[ph].at, 0, 0, 120); e[ph].dur = num(e[ph].dur, .6, .1, 60); }
   e.em.loop = !!e.em.loop;
+  if (e.kind === "counter") e.cnt = normCnt(e.cnt); else delete e.cnt;
   return e;
+}
+function normCnt(o){
+  const c = Object.assign({}, CNT_DEF, o && typeof o === "object" ? o : {});
+  if (!CNT_MODES.some(m => m[0] === c.mode)) c.mode = "countdown";
+  if (!CNT_TICKS.some(m => m[0] === c.tick)) c.tick = "pop";
+  if (!EFFECTS.some(f => f[0] === c.fx)) c.fx = "none";
+  c.fmt = c.fmt === "clock" ? "clock" : "num";
+  c.start = c.start === "manual" ? "manual" : "auto";
+  c.from = num(c.from, 10, -99999, 99999); c.to = num(c.to, 1, -99999, 99999); c.step = num(c.step, 1, .01, 99999);
+  c.pace = num(c.pace, 1, .02, 60); c.dur = num(c.dur, 60, 1, 86400); c.warn = num(c.warn, 10, 0, 3600);
+  c.prec = Math.round(num(c.prec, 0, 0, 2)); c.cap = num(c.cap, 0, 0, 86400);
+  c.endText = String(c.endText ?? "").slice(0, 40);
+  if (!okHex(c.warnColor)) c.warnColor = "#ff4d2e";
+  c.warnOn = !!c.warnOn; c.sound = !!c.sound; c.ring = !!c.ring;
+  return c;
 }
 function newSlide(o = {}){
   const s = {id: uid(), bg: "#ffffff", trans: "fade", stops: [], els: []};
@@ -628,6 +681,111 @@ const emEnd = el => el.em.type === "none" ? 0 : el.em.at + el.em.dur;
 function phaseEnd(el){ let e = inEnd(el); e = Math.max(e, el.em.loop ? (el.em.type === "none" ? 0 : el.em.at) : emEnd(el)); if (el.out.type !== "none") e = Math.max(e, el.out.at + el.out.dur); return e; }
 function slideEnd(s = slide()){ let e = 0; s.els.forEach(el => e = Math.max(e, phaseEnd(el))); return e; }
 const tlLen = () => { let e = slideEnd(); slide().els.forEach(el => e = Math.max(e, emEnd(el))); return Math.max(4, Math.ceil(Math.max(e, ...slide().stops) + 1)); };
+
+/* ---------------- counters ---------------- */
+const pad2 = v => String(v).padStart(2, "0");
+function clock(sec, prec = 0){
+  sec = Math.max(0, sec);
+  const whole = Math.floor(sec + 1e-9), h = Math.floor(whole / 3600), m = Math.floor(whole % 3600 / 60), s2 = whole % 60;
+  let out = (h ? h + ":" + pad2(m) : m) + ":" + pad2(s2);
+  if (prec) out += "." + String(Math.floor((sec - whole) * 10**prec + 1e-6)).padStart(prec, "0").slice(0, prec);
+  return out;
+}
+function decimals(c){ return Math.min(2, Math.max(...[c.from, c.to, c.step].map(v => { const t = String(v).split(".")[1]; return t ? t.length : 0; }))); }
+function fmtV(c, v){
+  if (c.fmt === "clock") return clock(Math.abs(v));
+  const t = v.toFixed(decimals(c));
+  return /^-0(\.0+)?$/.test(t) ? t.slice(1) : t;
+}
+function cdSteps(c){ return Math.ceil(Math.abs(c.to - c.from) / c.step - 1e-9); }
+function counterDur(el){
+  const c = el.cnt;
+  if (c.mode === "countdown") return (cdSteps(c) + (c.endText ? 1 : 0)) * c.pace;
+  if (c.mode === "timer") return c.dur;
+  return c.cap || Infinity;
+}
+function fmtDur(d){ return !isFinite(d) ? "∞" : d < 60 ? r1(d) + "s" : clock(d); }
+function counterSummary(el){
+  const c = el.cnt;
+  let t;
+  if (c.mode === "countdown"){
+    const n = cdSteps(c);
+    t = `Counts ${fmtV(c, c.from)} → ${fmtV(c, c.to)}${c.step !== 1 ? ` in steps of ${c.step}` : ""}, one every ${c.pace}s` + (c.endText ? `, then “${c.endText}”` : "") + `. ${n + 1} counts, ${fmtDur(counterDur(el))} in all.`;
+  } else if (c.mode === "timer") t = `Counts down ${clock(c.dur)} in real time.` + (c.warnOn && c.warn ? ` Changes colour for the last ${c.warn}s.` : "") + (c.endText ? ` Then “${c.endText}”.` : "");
+  else t = `Counts up from ${clock(0, c.prec)}` + (c.cap ? ` and stops at ${clock(c.cap, c.prec)}.` : " until you move on.");
+  return t + (c.start === "manual" ? " While presenting it waits for ▶ Start (or T)." : " Starts as soon as it lands.");
+}
+function counterLabels(el, numbersOnly){
+  const c = el.cnt, out = [];
+  if (c.mode === "countdown"){ out.push(fmtV(c, c.from), fmtV(c, c.to)); if (!numbersOnly && c.endText) out.push(c.endText); }
+  else if (c.mode === "timer"){ out.push(clock(c.dur, c.prec)); if (!numbersOnly && c.endText) out.push(c.endText); }
+  else out.push(clock(c.cap || 599, c.prec));
+  return out;
+}
+/* What a counter shows. e = seconds since it started counting (negative: not yet). */
+function counterAt(el, n, t){
+  const c = el.cnt, r = n.run;
+  let e = -1;
+  if (t !== null && !(mode === "present" && c.start === "manual" && !r.started)) e = (r.paused ? r.pausedAt : L) - r.acc - inEnd(el);
+  if (c.mode === "countdown"){
+    const nS = cdSteps(c), dir = c.to >= c.from ? 1 : -1, doneAt = (nS + (c.endText ? 1 : 0)) * c.pace || 1;
+    if (e < 0) return {label: fmtV(c, c.from), frac: 1, k: -1, done: false, kf: null};
+    const k = Math.floor(e / c.pace + 1e-9), kf = (e - k*c.pace) / c.pace;
+    if (k > nS) return {label: c.endText || fmtV(c, c.to), frac: 0, k: nS + 1, done: true, kf: k === nS + 1 ? kf : null};
+    const v = k >= nS ? c.to : c.from + dir*k*c.step;
+    return {label: fmtV(c, v), frac: 1 - Math.min(1, e / doneAt), k, done: !c.endText && k >= nS, kf: k === 0 && e > c.pace ? null : kf};
+  }
+  if (c.mode === "timer"){
+    const total = c.dur + r.bonus;
+    if (e < 0) return {label: clock(total, c.prec), frac: 1, k: -1, done: false, kf: null};
+    const rem = Math.max(0, total - e);
+    if (rem <= 0) return {label: c.endText || clock(0, c.prec), frac: 0, k: 0, done: true, kf: e - total < c.pace ? (e - total) : null, warn: c.warnOn && c.warn > 0};
+    const warn = c.warnOn && rem <= c.warn;
+    return {label: clock(c.prec ? rem : Math.ceil(rem - 1e-9), c.prec), frac: rem / total, k: Math.ceil(rem - 1e-9), done: false, warn, kf: warn ? Math.ceil(rem - 1e-9) - rem : null};
+  }
+  if (e < 0) return {label: clock(0, c.prec), frac: 0, k: -1, done: false, kf: null};
+  const v = c.cap ? Math.min(e, c.cap) : e;
+  return {label: clock(v, c.prec), frac: c.cap ? v / c.cap : (v % 60) / 60, k: Math.floor(v), done: !!c.cap && e >= c.cap, kf: null};
+}
+function counterScene(ctx, shape){
+  const c = ctx._context, w = shape.width(), h = shape.height(), fs = shape.getAttr("fs");
+  const fill = shape.fill();
+  if (shape.getAttr("ring")){
+    const lw = Math.max(5, fs * .085), rr = Math.min(w, h) / 2 - lw / 2 - 2, f = clamp(shape.getAttr("frac") || 0, 0, 1);
+    c.lineWidth = lw; c.lineCap = "round";
+    c.beginPath(); c.arc(w/2, h/2, rr, 0, Math.PI*2); c.strokeStyle = "rgba(128,120,104,.18)"; c.stroke();
+    if (f > 0){ c.beginPath(); c.arc(w/2, h/2, rr, -Math.PI/2, -Math.PI/2 + Math.PI*2*f); c.strokeStyle = fill; c.stroke(); }
+  }
+  c.font = shape.getAttr("ff"); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = fill;
+  c.fillText(shape.getAttr("label") || "", w/2, h/2 + fs*.04);
+}
+function counterHit(ctx, shape){ ctx.beginPath(); ctx.rect(0, 0, shape.width(), shape.height()); ctx.closePath(); ctx.fillStrokeShape(shape); }
+const measureCtx = document.createElement("canvas").getContext("2d");
+
+/* sound, made on the spot with Web Audio (no files) */
+let actx = null;
+function wakeAudio(){ try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume().catch(() => {}); } catch (_) {} }
+document.addEventListener("pointerdown", wakeAudio, true);
+document.addEventListener("keydown", wakeAudio, true);
+function beep(f = 880, d = .09, v = .16, when = 0){
+  if (!actx || actx.state !== "running") return;
+  const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + when;
+  o.type = "sine"; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+  o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + d + .03);
+}
+const chime = () => [660, 880, 1320].forEach((f, i) => beep(f, .4, .18, i * .12));
+function counterEvents(el, n, c, live){
+  const r = n.run, C = el.cnt;
+  if (live && r.lastK !== null && c.k !== r.lastK && !c.done && C.sound){
+    if (C.mode === "countdown" && C.pace >= .3 && c.k >= 0) beep(c.k === cdSteps(C) ? 1046 : 784);
+    if (C.mode === "timer" && c.warn) beep(880, .06);
+  }
+  if (live && r.lastK !== null && c.done && !r.done){ if (C.fx !== "none") fire(el, C.fx); if (C.sound) chime(); }
+  const flip = r.done !== c.done;
+  r.lastK = c.k; r.done = c.done;
+  if (flip && mode === "present") updateCtl();
+}
 
 /* ---------------- geometry: smooth a drawn route ---------------- */
 function rdp(pts, eps){
@@ -776,11 +934,13 @@ function makeNode(el){
   if (el.kind === "text") k = new Konva.Text(Object.assign(common, {lineHeight: 1.05, align: "center"}));
   else if (el.kind === "shape") k = new Konva.Path(Object.assign(common, {offsetX: 50, offsetY: 50}));
   else if (el.kind === "image") k = new Konva.Image(Object.assign(common, {image: imgFor(el.src, () => { if (nodes.get(el.id)){ syncNode(el); render(); queueThumb(); } }).img}));
+  else if (el.kind === "counter") k = new Konva.Shape(Object.assign(common, {sceneFunc: counterScene, hitFunc: counterHit}));
   else k = new Konva.Line(Object.assign(common, {lineCap: "round", lineJoin: "round", tension: .4}));
   const g = new Konva.Arrow({points: [], strokeWidth: 4, dash: [14,12], lineCap: "round", lineJoin: "round", pointerLength: 20, pointerWidth: 20});
   const dot = new Konva.Circle({radius: 9, fill: "#fff", strokeWidth: 4});
   guideLayer.add(g, dot); mainLayer.add(k);
-  const n = {k, g, dot, poly: null, base: 1, fullW: 0, fullH: 0, inkLen: 0, h: hashStr(el.id)};
+  const n = {k, g, dot, poly: null, base: 1, fullW: 0, fullH: 0, inkLen: 0, h: hashStr(el.id),
+    run: {started: false, paused: false, pausedAt: 0, acc: 0, bonus: 0, lastK: null, done: false}};
   nodes.set(el.id, n);
   k.on("pointerdown", () => { if (mode === "edit") select(el.id); });
   k.on("dragstart", () => { select(el.id); setPose(); });
@@ -788,7 +948,7 @@ function makeNode(el){
   k.on("dragend", save);
   k.on("transformend", () => {
     const f = Math.abs(k.scaleX()) / (n.base || 1);
-    el.size = clamp(Math.round(el.size * f), el.kind === "text" ? 12 : 20, el.kind === "text" ? 400 : 2400);
+    el.size = clamp(Math.round(el.size * f), el.kind === "text" || el.kind === "counter" ? 12 : 20, el.kind === "text" ? 400 : el.kind === "counter" ? 900 : 2400);
     syncNode(el); render(); fillInspector(); save();
   });
   k.on("dblclick dbltap", () => { if (el.kind === "text"){ const f = $("#fText"); f.focus(); f.select(); } });
@@ -811,6 +971,14 @@ function syncNode(el){
     if (c.ready && c.img.naturalWidth){ el.ar = c.img.naturalHeight / c.img.naturalWidth; }
     k.setAttrs({width: 100, height: 100 * el.ar, offsetX: 50, offsetY: 50 * el.ar});
     n.base = el.size / 100; n.fullW = el.size; n.fullH = el.size * el.ar;
+  } else if (el.kind === "counter"){
+    const F = FONTS[el.font] || FONTS.modern, font = `${F.w} ${el.size}px ${F.fam}`;
+    measureCtx.font = font;
+    const wOf = list => Math.max(...list.map(t => measureCtx.measureText(t).width), el.size * .6);
+    let w = wOf(counterLabels(el)) + el.size * .3, h = el.size * 1.25;
+    if (el.cnt.ring){ const d = Math.max(wOf(counterLabels(el, true)) + el.size * .75, el.size * 1.9); w = Math.max(w, d); h = d; }
+    k.setAttrs({width: w, height: h, offsetX: w/2, offsetY: h/2, fs: el.size, ff: font, fill: el.color, ring: el.cnt.ring, label: counterAt(el, n, null).label, frac: 1});
+    n.base = 1; n.fullW = w; n.fullH = h;
   } else {
     k.setAttrs({points: el.points.flat(), stroke: el.color, strokeWidth: el.thick, hitStrokeWidth: Math.max(30, el.thick + 20)});
     n.base = el.size / el.w0; n.fullW = el.size; n.fullH = el.size * el.h0 / el.w0;
@@ -913,6 +1081,19 @@ function stateAt(el, n, t){
       }
     }
   }
+  // counters: the number itself, a little bump on each count, and the warning colour
+  if (el.kind === "counter"){
+    const c = counterAt(el, n, t); st.cnt = c;
+    if (c.warn) st.col = el.cnt.warnColor;
+    const style = el.cnt.mode === "countdown" ? el.cnt.tick : (c.done ? "pop" : c.warn ? "pop" : "none");
+    if (c.kf != null && c.kf < 1 && style !== "none"){
+      const q = smoothstep(0, .3, c.kf);
+      if (style === "pop") st.s *= 1 + .28*(1 - q)*(1 - q);
+      else if (style === "flip") st.sy *= Math.max(.02, q);
+      else if (style === "slide"){ st.y -= (1 - q)*el.size*.45; st.o *= q; }
+      else if (style === "punch"){ st.s *= 1 + 1.1*(1 - q); st.o *= Math.min(1, .25 + q); }
+    }
+  }
   // leaving
   const X = el.out;
   if (X.type !== "none" && t >= X.at){
@@ -937,6 +1118,7 @@ function applyState(el, n, st){
   const col = st.col || el.color;
   if (el.kind === "text"){ const want = st.txt ?? (el.text || " "); if (k.text() !== want) k.text(want); k.fill(col); }
   else if (el.kind === "shape") k.fill(col);
+  else if (el.kind === "counter"){ const c = st.cnt || counterAt(el, n, null); k.setAttrs({label: c.label, frac: c.frac, fill: col}); }
   else if (el.kind === "ink"){
     k.stroke(col);
     if (st.draw < 1){ const a = n.inkLen * 1.08 + 12; k.dashEnabled(true); k.dash([a, a]); k.dashOffset(a * (1 - st.draw)); }
@@ -949,10 +1131,12 @@ function applyState(el, n, st){
   } else if (n.glowing){ n.glowing = false; baseShadow(el, n); }
 }
 function render(){
-  const s = slide();
+  const s = slide(), live = playing || mode === "present";
   for (const el of s.els){
     const n = nodes.get(el.id); if (!n) continue;
-    applyState(el, n, stateAt(el, n, T));
+    const st = stateAt(el, n, T);
+    if (el.kind === "counter"){ if (st.cnt) counterEvents(el, n, st.cnt, live); else { n.run.lastK = null; n.run.done = false; } }
+    applyState(el, n, st);
   }
   mainLayer.batchDraw();
   const len = tlLen();
@@ -962,10 +1146,10 @@ function render(){
 }
 
 /* ---------------- landing effects ---------------- */
-function fire(el){
+function fire(el, fx = el.in.fx){
   const ox = clamp(el.x / W, 0, 1), oy = clamp(el.y / H, 0, 1);
   const cols = [isLight(el.color) ? "#ffb000" : el.color, "#ff4d2e", "#2453ff", "#ffb000"];
-  switch (el.in.fx){
+  switch (fx){
     case "sparks": burst({particleCount: 46, spread: 360, startVelocity: 22, gravity: .55, decay: .9, scalar: .75, ticks: 70, shapes: ["circle"], colors: cols, origin: {x: ox, y: oy}}); break;
     case "confetti": burst({particleCount: 120, spread: 110, startVelocity: 40, angle: 90, ticks: 160, colors: cols, origin: {x: ox, y: oy}}); break;
     case "stars": burst({particleCount: 40, spread: 360, startVelocity: 26, gravity: .4, decay: .92, scalar: 1.3, ticks: 90, shapes: ["star"], colors: ["#ffb000","#ffd84d","#ff9f1c"], origin: {x: ox, y: oy}}); break;
@@ -1019,12 +1203,17 @@ function play(from, keepMorph){
   if (!keepMorph) morphs = null;
   const end = slideEnd();
   if (from == null) from = (T === null || T >= end - .02) ? 0 : T;
-  T = from; L = from; playTarget = end + .35; playing = true;
+  T = from; L = from; playTarget = previewEnd() + .35; playing = true;
   clearTimeout(poseTimer);
   tr.nodes([]);
   kick(); syncTransport();
 }
 function pause(){ playing = false; syncTransport(); }
+function previewEnd(){
+  let e = slideEnd();
+  slide().els.forEach(el => { if (el.kind === "counter"){ const d = counterDur(el); e = Math.max(e, inEnd(el) + Math.min(isFinite(d) ? d + .8 : 12, 15)); } });
+  return e;
+}
 function setPose(){ playing = false; T = null; morphs = null; clearTimeout(poseTimer); render(); syncTransport(); const n = sel && nodes.get(sel); tr.nodes(mode === "edit" && n ? [n.k] : []); }
 function seek(t){ playing = false; clearTimeout(poseTimer); T = clamp(t, 0, tlLen()); L = T; tr.nodes([]); render(); syncTransport(); }
 function syncTransport(){
@@ -1040,6 +1229,7 @@ function elName(el){
   if (el.kind === "text") return el.text.replace(/\s+/g, " ").trim() || "(empty)";
   if (el.kind === "shape") return "◆ " + SHAPES[el.shape][0];
   if (el.kind === "image") return "🖼 Image";
+  if (el.kind === "counter"){ const c = el.cnt; return "⏱ " + (c.mode === "countdown" ? `${fmtV(c, c.from)}→${fmtV(c, c.to)}` : c.mode === "timer" ? "Timer " + clock(c.dur) : "Stopwatch"); }
   return "✎ Doodle";
 }
 function renderTimeline(){
@@ -1057,6 +1247,10 @@ function renderTimeline(){
     const c = isLight(el.color) ? "#cfc4a8" : el.color, tc = isLight(c) ? "#1d1b16" : "#fff";
     const bar = (ph, label, cls) => `<div class="seg ${cls}" data-id="${el.id}" data-ph="${ph}" style="--c:${c};--tc:${tc};left:${el[ph].at/sec*100}%;width:${el[ph].dur/sec*100}%">${esc(label)}<span class="grip"></span></div>`;
     let bars = el.in.type === "none" ? `<div class="seg static" data-id="${el.id}">Always on</div>` : bar("in", IN[el.in.type].l, "");
+    if (el.kind === "counter"){
+      const st0 = inEnd(el), d = counterDur(el), wd = Math.max(0, Math.min(isFinite(d) ? d : 1e9, sec - st0));
+      if (wd > 0) bars = `<div class="seg run" style="--c:${c};left:${st0/sec*100}%;width:${wd/sec*100}%" title="Counting">⏱ ${esc(fmtDur(d))}${el.cnt.start === "manual" ? " · waits for ▶" : ""}</div>` + bars;
+    }
     if (el.em.type !== "none") bars += bar("em", EM[el.em.type].l + (el.em.loop ? " ∞" : ""), "em");
     if (el.out.type !== "none") bars += bar("out", OUT[el.out.type].l, "out");
     return `<div class="tl-row${el.id === sel ? " on" : ""}" data-id="${el.id}"><div class="tl-name" title="${name}">${name}</div><div class="tl-track">${bars}</div></div>`;
@@ -1069,7 +1263,7 @@ $("#tlRows").addEventListener("pointerdown", e => {
   const el = slide().els.find(x => x.id === row.dataset.id); if (!el) return;
   select(el.id);
   const seg = e.target.closest(".seg");
-  if (!seg || seg.classList.contains("static")){ if (e.target.closest(".tl-track")) scrubStart(e, row.querySelector(".tl-track")); return; }
+  if (!seg || seg.classList.contains("static") || seg.classList.contains("run")){ if (e.target.closest(".tl-track")) scrubStart(e, row.querySelector(".tl-track")); return; }
   e.preventDefault();
   const ph = seg.dataset.ph, P = el[ph];
   const stretch = e.target.classList.contains("grip");
@@ -1201,7 +1395,11 @@ const scheduleAllThumbs = () => { clearTimeout(allThumbT); allThumbT = setTimeou
 function select(id){
   if (sel === id) return;
   if (id && T !== null) setPose();
-  if (id !== sel){ openPh = "in"; moreOpen.in = moreOpen.em = moreOpen.out = false; }
+  if (id !== sel){
+    openPh = "in"; moreOpen.in = moreOpen.em = moreOpen.out = false;
+    const e = id && slide().els.find(x => x.id === id);
+    if (e && e.kind === "counter") tab = "count"; else if (tab === "count") tab = "anim";
+  }
   sel = id;
   const n = id && nodes.get(id);
   tr.nodes(n && mode === "edit" && T === null ? [n.k] : []);
@@ -1308,7 +1506,7 @@ function swatchesHTML(list, val, attr){
   return list.map(c => `<button class="sw${c.toLowerCase() === String(val).toLowerCase() ? " on" : ""}" style="background:${esc(bgCss(c))}" data-${attr}="${esc(c)}" aria-label="${esc(c)}"></button>`).join("")
     + `<label class="sw custom" title="Pick any colour"><input type="color" data-${attr}-custom value="${esc(okHex(val) ? val : bgFirst(String(val)))}"></label>`;
 }
-const glyph = el => el.kind === "ink" ? "〰" : el.kind === "shape" ? "★" : el.kind === "image" ? "▣" : "Aa";
+const glyph = el => el.kind === "ink" ? "〰" : el.kind === "shape" ? "★" : el.kind === "image" ? "▣" : el.kind === "counter" ? "10" : "Aa";
 function eligible(el, ph, id){ const m = LISTS[ph][id]; return !(ph === "in" && m.only && m.only !== el.kind); }
 function phaseHTML(el, ph){
   const P = el[ph], v = P.type, meta = LISTS[ph][v], open = openPh === ph;
@@ -1345,9 +1543,9 @@ function phaseHTML(el, ph){
 }
 function styleHTML(el){
   let h = "";
-  if (el.kind === "text"){
+  if (el.kind === "text" || el.kind === "counter"){
     h += `<span class="lbl">Font</span><div class="chips">${chipsHTML(Object.entries(FONTS).map(([k, f]) => [k, f.l]), el.font, "font")}</div>`;
-    h += `<span class="lbl">Size</span><input type="range" data-range="size" min="16" max="320" value="${el.size}">`;
+    h += `<span class="lbl">Size</span><input type="range" data-range="size" min="16" max="${el.kind === "counter" ? 600 : 320}" value="${el.size}">`;
   } else if (el.kind === "shape"){
     h += `<span class="lbl">Shape</span><div class="shapegrid" style="margin-top:0">${Object.entries(SHAPES).map(([k, s]) => `<button data-shape="${k}" title="${s[0]}" style="${k === el.shape ? "border-color:#2453ff;background:#e8edff" : ""}"><svg viewBox="-4 -4 108 108"><path d="${s[1]}" fill="${esc(el.color)}" fill-rule="evenodd"/></svg></button>`).join("")}</div>`;
     h += `<span class="lbl">Size</span><input type="range" data-range="size" min="30" max="900" value="${el.size}">`;
@@ -1359,6 +1557,34 @@ function styleHTML(el){
     h += `<span class="lbl">Size</span><input type="range" data-range="size" min="20" max="1600" value="${Math.round(el.size)}">`;
   }
   if (el.kind !== "image") h += `<span class="lbl">Colour</span><div class="swatches">${swatchesHTML(COLOURS, el.color, "col")}</div>`;
+  return h;
+}
+function countHTML(el){
+  const c = el.cnt;
+  let h = `<div class="chips" style="margin-top:4px">${chipsHTML(CNT_MODES, c.mode, "cmode")}</div><p class="sub csum">${esc(counterSummary(el))}</p>`;
+  const numIn = (key, label, extra = "") => `<label>${label}<input type="number" data-c="${key}" value="${c[key]}" step="any" inputmode="decimal" ${extra}></label>`;
+  if (c.mode === "countdown"){
+    h += `<span class="lbl">Counts</span><div class="three">${numIn("from", "Start at")}${numIn("to", "End at")}${numIn("step", "Step", 'min="0.01"')}</div>`;
+    h += `<span class="lbl">Pace: <span id="paceLab">${c.pace}s</span> per count</span><input type="range" data-cr="pace" min="0.02" max="5" step="0.01" value="${c.pace}">`;
+    h += `<div class="chips" style="margin-top:6px">${chipsHTML([["0.05","Blur"],["0.25","Quick"],["0.5","Brisk"],["1","Clock"],["2","Slow"]], String(c.pace), "cpace")}</div>`;
+    h += `<span class="lbl">Show as</span><div class="chips">${chipsHTML([["num","Number"],["clock","Clock (m:ss)"]], c.fmt, "cfmt")}</div>`;
+    h += `<span class="lbl">On each count</span><div class="chips">${chipsHTML(CNT_TICKS, c.tick, "ctick")}</div>`;
+    h += `<span class="lbl">Then show</span><input class="txt" data-ct="endText" maxlength="40" value="${esc(c.endText)}" placeholder="Leave empty to stay on the last count">`;
+  } else if (c.mode === "timer"){
+    h += `<span class="lbl">Length</span><div class="two"><label>Minutes<input type="number" data-c="min" min="0" value="${Math.floor(c.dur / 60)}" inputmode="numeric"></label><label>Seconds<input type="number" data-c="sec" min="0" max="59" value="${Math.round(c.dur % 60)}" inputmode="numeric"></label></div>`;
+    h += `<div class="chips" style="margin-top:8px">${chipsHTML([["30","0:30"],["60","1:00"],["120","2:00"],["300","5:00"],["600","10:00"]], String(c.dur), "cdur")}</div>`;
+    h += `<label class="toggle"><input type="checkbox" data-cb="warnOn"${c.warnOn ? " checked" : ""}> Change colour for the last<input type="number" class="inl" data-c="warn" min="0" value="${c.warn}">s</label>`;
+    if (c.warnOn) h += `<div class="swatches" style="margin-top:8px">${swatchesHTML(["#ff4d2e","#e8308a","#ffb000","#b04bff","#2453ff"], c.warnColor, "cwarn")}</div>`;
+    h += `<label class="toggle"><input type="checkbox" data-cb="prec"${c.prec ? " checked" : ""}> Show tenths of a second</label>`;
+    h += `<span class="lbl">Then show</span><input class="txt" data-ct="endText" maxlength="40" value="${esc(c.endText)}" placeholder="Leave empty to stay on 0:00">`;
+  } else {
+    h += `<span class="lbl">Precision</span><div class="chips">${chipsHTML([["0","1:23"],["1","1:23.4"],["2","1:23.45"]], String(c.prec), "cprec")}</div>`;
+    h += `<span class="lbl">Stop at</span><div class="two">${numIn("cap", "Seconds (0 = never)", 'min="0"')}<span></span></div>`;
+  }
+  h += `<span class="lbl">When it finishes</span><div class="chips">${chipsHTML(EFFECTS, c.fx, "cfx")}</div>`;
+  h += `<span class="lbl">Starts</span><div class="chips">${chipsHTML([["auto","As soon as it lands"],["manual","When I press ▶"]], c.start, "cstart")}</div>`;
+  h += `<label class="toggle"><input type="checkbox" data-cb="ring"${c.ring ? " checked" : ""}> Progress ring</label>`;
+  h += `<label class="toggle"><input type="checkbox" data-cb="sound"${c.sound ? " checked" : ""}> Sound (ticks and a chime at the end)</label>`;
   return h;
 }
 function fillInspector(){
@@ -1381,9 +1607,12 @@ function fillInspector(){
   }
   $("#fText").hidden = el.kind !== "text";
   if (el.kind === "text" && document.activeElement !== $("#fText")) $("#fText").value = el.text;
+  document.querySelector('.tabs [data-tab="count"]').hidden = el.kind !== "counter";
+  if (tab === "count" && el.kind !== "counter") tab = "anim";
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
-  $("#tabAnim").hidden = tab !== "anim"; $("#tabStyle").hidden = tab !== "style";
-  if (tab === "anim") $("#tabAnim").innerHTML = ["in","em","out"].map(ph => phaseHTML(el, ph)).join("");
+  $("#tabAnim").hidden = tab !== "anim"; $("#tabStyle").hidden = tab !== "style"; $("#tabCount").hidden = tab !== "count";
+  if (tab === "count") $("#tabCount").innerHTML = countHTML(el);
+  else if (tab === "anim") $("#tabAnim").innerHTML = ["in","em","out"].map(ph => phaseHTML(el, ph)).join("");
   else $("#tabStyle").innerHTML = styleHTML(el);
 }
 function changed(el, retime){
@@ -1393,6 +1622,60 @@ function changed(el, retime){
 }
 document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (!b) return; tab = b.dataset.tab; fillInspector(); });
 $("#fText").addEventListener("input", e => { const el = cur(); if (!el) return; el.text = e.target.value; changed(el, true); });
+
+/* Count tab */
+function previewCounter(el){ play(Math.max(0, inEnd(el) - .3)); }
+$("#tabCount").addEventListener("click", e => {
+  const el = cur(); if (!el || el.kind !== "counter") return;
+  const c = el.cnt, t = e.target, d = k => t.closest(`[data-${k}]`)?.dataset[k];
+  let v;
+  if ((v = d("cmode")) && v !== c.mode){
+    c.mode = v;
+    if (v === "countdown"){ c.endText = "GO!"; c.ring = false; c.fx = "confetti"; c.tick = "pop"; }
+    if (v === "timer"){ c.endText = "Time's up!"; c.ring = true; c.fx = "none"; c.prec = 0; }
+    if (v === "stopwatch"){ c.endText = ""; c.ring = false; c.fx = "none"; c.prec = 1; }
+  }
+  else if ((v = d("cpace"))) c.pace = +v;
+  else if ((v = d("cfmt"))) c.fmt = v;
+  else if ((v = d("ctick"))) c.tick = v;
+  else if ((v = d("cdur"))) c.dur = +v;
+  else if ((v = d("cprec"))) c.prec = +v;
+  else if ((v = d("cwarn"))) c.warnColor = v;
+  else if ((v = d("cstart"))) c.start = v;
+  else if ((v = d("cfx"))){ c.fx = v; fillInspector(); save(); if (v !== "none") fire(el, v); return; }
+  else return;
+  fillInspector(); changed(el, true); previewCounter(el);
+});
+$("#tabCount").addEventListener("input", e => {
+  const el = cur(); if (!el || el.kind !== "counter") return;
+  const t = e.target;
+  if (t.dataset.cr === "pace"){ el.cnt.pace = +t.value; $("#paceLab").textContent = el.cnt.pace + "s"; changed(el, true); const s = document.querySelector(".csum"); if (s) s.textContent = counterSummary(el); }
+  else if (t.dataset.ct === "endText"){ el.cnt.endText = t.value.slice(0, 40); changed(el, true); }
+  else if (t.matches("[data-cwarn-custom]")){ el.cnt.warnColor = t.value; save(); }
+});
+$("#tabCount").addEventListener("change", e => {
+  const el = cur(); if (!el || el.kind !== "counter") return;
+  const c = el.cnt, t = e.target;
+  if (t.dataset.c){
+    const k = t.dataset.c, v = +t.value;
+    if (k === "min" || k === "sec"){
+      const box = $("#tabCount");
+      const mm = +box.querySelector('[data-c="min"]').value || 0, ss = +box.querySelector('[data-c="sec"]').value || 0;
+      c.dur = clamp(Math.round(mm * 60 + ss), 1, 86400);
+    } else if (Number.isFinite(v)){
+      if (k === "step") c.step = clamp(Math.abs(v) || 1, .01, 99999);
+      else if (k === "warn") c.warn = clamp(Math.round(v), 0, 3600);
+      else if (k === "cap") c.cap = clamp(v, 0, 86400);
+      else c[k] = clamp(v, -99999, 99999);
+    }
+  } else if (t.dataset.cb){
+    const k = t.dataset.cb;
+    c[k] = k === "prec" ? (t.checked ? 1 : 0) : t.checked;
+  } else if (t.dataset.cr || t.dataset.ct){ fillInspector(); previewCounter(el); return; }
+  else return;
+  el.cnt = normCnt(c);
+  fillInspector(); changed(el, true); previewCounter(el);
+});
 
 function setPhase(el, ph, v){
   if (ph === "in"){
@@ -1522,7 +1805,7 @@ function freeSpot(){
 function addEl(el, msg){
   if (mode !== "edit") setMode("edit");
   slide().els.push(el);
-  makeNode(el); restack(); renderTimeline(); tab = "anim"; select(el.id); save();
+  makeNode(el); restack(); renderTimeline(); tab = el.kind === "counter" ? "count" : "anim"; select(el.id); fillInspector(); save();
   play(Math.max(0, el.in.at - .1));
   if (msg){ hint(msg); setTimeout(() => mode === "edit" && hint(""), 2800); }
 }
@@ -1535,7 +1818,7 @@ $("#addForm").addEventListener("submit", e => {
   $("#addText").value = "";
 });
 $("#shapeGrid").innerHTML = Object.entries(SHAPES).map(([k, s]) => `<button data-add-shape="${k}" title="${s[0]}"><svg viewBox="-4 -4 108 108"><path d="${s[1]}" fill="#1d1b16" fill-rule="evenodd"/></svg></button>`).join("");
-$("#bShape").addEventListener("click", () => { const g = $("#shapeGrid"); g.hidden = !g.hidden; $("#bShape").classList.toggle("on", !g.hidden); });
+$("#bShape").addEventListener("click", () => { const g = $("#shapeGrid"); g.hidden = !g.hidden; $("#bShape").classList.toggle("on", !g.hidden); $("#timerGrid").hidden = true; $("#bTimer").classList.remove("on"); });
 $("#shapeGrid").addEventListener("click", e => {
   const b = e.target.closest("[data-add-shape]"); if (!b) return;
   const [x, y] = freeSpot(), k = slide().els.length;
@@ -1572,6 +1855,16 @@ function shrinkImage(file){
   });
 }
 $("#bDoodle").addEventListener("click", startDoodle);
+$("#timerGrid").innerHTML = CNT_PRESETS.map((p, i) => `<button data-preset="${i}">${esc(p[0])}<span>${esc(p[1])}</span></button>`).join("");
+$("#bTimer").addEventListener("click", () => { const g = $("#timerGrid"); g.hidden = !g.hidden; $("#bTimer").classList.toggle("on", !g.hidden); $("#shapeGrid").hidden = true; $("#bShape").classList.remove("on"); });
+$("#timerGrid").addEventListener("click", e => {
+  const b = e.target.closest("[data-preset]"); if (!b) return;
+  const p = CNT_PRESETS[+b.dataset.preset][2];
+  const [x, y] = slide().els.length ? freeSpot() : [W/2, H/2];
+  addEl(newEl({kind: "counter", text: "", font: "poster", size: p.mode === "timer" ? 170 : 230, x, y, color: "#1d1b16",
+    cnt: normCnt(p), in: {type: "pop", at: nextAt(), dur: .6, ease: "easeOutBack", fx: "none"}}));
+  $("#timerGrid").hidden = true; $("#bTimer").classList.remove("on");
+});
 
 /* ---------------- ✨ animate this slide for me ---------------- */
 const AUTO = [
@@ -1616,6 +1909,7 @@ function sameThing(a, b){
   if (a.kind === "text") return a.text.trim() === b.text.trim() && a.text.trim() !== "";
   if (a.kind === "shape") return a.shape === b.shape;
   if (a.kind === "image") return a.src === b.src;
+  if (a.kind === "counter") return a.cnt.mode === b.cnt.mode;
   return JSON.stringify(a.points) === JSON.stringify(b.points);
 }
 function matchMorph(A, B){
@@ -1704,7 +1998,7 @@ function exitPresent(){
   document.body.classList.remove("presenting");
   playing = false; morphs = null; T = null;
   laserLayer.getChildren(c => c !== ink).forEach(c => c.destroy()); laserLayer.batchDraw();
-  setMode("edit"); hint("");
+  setMode("edit"); hint(""); updateCtl();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   requestAnimationFrame(fit);
   buildNodes(); render(); renderSlides(); renderTimeline(); fillInspector(); syncTransport();
@@ -1725,7 +2019,46 @@ function back(){
   switchTo(si - 1, false);
   T = slideEnd(); L = T; playing = false; render(); updatePresUI();
 }
+const slideCounters = () => slide().els.filter(e => e.kind === "counter");
+/* What the ▶/❚❚ button does right now: start anything waiting for ▶, else pause what runs, else resume, else restart. */
+function counterPlan(){
+  const cs = slideCounters().map(el => ({el, r: nodes.get(el.id)?.run})).filter(x => x.r);
+  const waiting = cs.filter(x => x.el.cnt.start === "manual" && !x.r.started);
+  if (waiting.length) return {act: "start", list: waiting, label: "▶ Start"};
+  const running = cs.filter(x => !x.r.paused && !x.r.done);
+  if (running.length) return {act: "pause", list: running, label: "❚❚ Pause"};
+  const paused = cs.filter(x => x.r.paused && !x.r.done);
+  if (paused.length) return {act: "resume", list: paused, label: "▶ Resume"};
+  return {act: "restart", list: cs, label: "↺ Again"};
+}
+function counterCtl(cmd){
+  if (!slideCounters().length) return;
+  const plan = cmd === "toggle" ? counterPlan() : {act: cmd, list: slideCounters().map(el => ({el, r: nodes.get(el.id)?.run})).filter(x => x.r)};
+  plan.list.forEach(({el, r}) => {
+    const st0 = inEnd(el);
+    if (plan.act === "start"){ r.started = true; r.paused = false; r.acc = Math.max(0, L - st0); }
+    else if (plan.act === "pause"){ r.paused = true; r.pausedAt = L; }
+    else if (plan.act === "resume"){ r.acc += L - r.pausedAt; r.paused = false; }
+    else if (plan.act === "restart"){ r.started = true; r.paused = false; r.acc = Math.max(0, L - st0); r.bonus = 0; r.lastK = null; r.done = false; }
+    else if (plan.act === "plus" && el.cnt.mode === "timer"){
+      const e = (r.paused ? r.pausedAt : L) - r.acc - st0;
+      r.bonus = Math.max(r.bonus + 30, e - el.cnt.dur + 30);
+      if (el.cnt.start === "manual" && !r.started){ /* not started yet: just make it longer */ }
+    }
+  });
+  render(); updateCtl();
+  if (plan.act === "plus"){ hint("+30 seconds"); setTimeout(() => mode === "present" && hint(""), 1200); }
+}
+function updateCtl(){
+  const cs = slideCounters(), show = mode === "present" && cs.length > 0;
+  $("#cpill").hidden = !show;
+  if (!show) return;
+  $("#ccToggle").textContent = counterPlan().label;
+  $("#ccPlus").hidden = !cs.some(e => e.cnt.mode === "timer");
+}
+$("#cpill").addEventListener("click", e => { const b = e.target.closest("[data-cc]"); if (b){ e.stopPropagation(); counterCtl(b.dataset.cc); } });
 function updatePresUI(){
+  updateCtl();
   $("#pnum").textContent = `${si + 1} / ${deck.slides.length}`;
   $("#pbarFill").style.width = ((si + 1) / deck.slides.length * 100) + "%";
   const waiting = mode === "present" && !playing && T !== null && T < slideEnd() - 1e-3;
@@ -1739,7 +2072,7 @@ $("#bExitPres").addEventListener("click", e => { e.stopPropagation(); exitPresen
 let pd = null, ghost = null;
 function toStage(e){ const r = $("#frame").getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]; }
 $("#stagewrap").addEventListener("pointerdown", e => {
-  if (mode !== "present" || e.target.closest(".pres-x")) return;
+  if (mode !== "present" || e.target.closest(".pres-x, .cpill")) return;
   pd = {x: e.clientX, y: e.clientY, p: toStage(e)}; ghost = null;
 });
 $("#stagewrap").addEventListener("pointermove", e => {
@@ -1756,7 +2089,7 @@ $("#stagewrap").addEventListener("pointerup", e => {
   if (ghost){
     const g = ghost, v = {o: .95};
     anime({targets: v, o: 0, delay: 900, duration: 700, easing: "easeInSine", update: () => { g.opacity(v.o); laserLayer.batchDraw(); }, complete: () => { g.destroy(); laserLayer.batchDraw(); }});
-  } else if (!e.target.closest(".pres-x")) advance();
+  } else if (!e.target.closest(".pres-x, .cpill")) advance();
   pd = null; ghost = null;
 });
 
@@ -1768,6 +2101,8 @@ document.addEventListener("keydown", e => {
     else if ([" ", "ArrowRight", "Enter", "PageDown", "ArrowDown"].includes(e.key)){ e.preventDefault(); advance(); }
     else if (["ArrowLeft", "PageUp", "ArrowUp", "Backspace"].includes(e.key)){ e.preventDefault(); back(); }
     else if (e.key === "Home"){ switchTo(0, false); playTo(nextStop(0)); }
+    else if (e.key === "t" || e.key === "T") counterCtl("toggle");
+    else if (e.key === "r" || e.key === "R") counterCtl("restart");
     return;
   }
   const mod = e.ctrlKey || e.metaKey;
@@ -1898,6 +2233,14 @@ function demo(){
       {kind: "shape", shape: "star", x: 330, y: 430, size: 120, color: "#ffb000", in: {type: "spin", at: 2.4, dur: .9, ease: "easeOutBack", fx: "stars"}, em: {type: "glow", at: 3.3, dur: 1.4, loop: true}},
       {kind: "shape", shape: "star", x: 1270, y: 430, size: 120, color: "#ffb000", in: {type: "spin", at: 2.6, dur: .9, ease: "easeOutBack", fx: "stars"}, em: {type: "glow", at: 3.5, dur: 1.4, loop: true}},
     ].map(e => (e.text === "Owls 🦉" || e.text === "Tigers 🐯") ? Object.assign(e, {in: {type: "pop", at: 0, dur: .6, ease: "easeOutBack"}}) : e)}),
+    S({bg: "#fff8d9", trans: "zoom", stops: [], els: [
+      {kind: "text", text: "Quick-fire round", x: 800, y: 130, size: 92, color: "#1d1b16", in: {type: "rise", at: 0, dur: .7, ease: "easeOutExpo"}},
+      {kind: "counter", font: "poster", x: 450, y: 500, size: 300, color: "#ff4d2e", in: {type: "pop", at: .5, dur: .6, ease: "easeOutBack"},
+        cnt: {mode: "countdown", from: 3, to: 1, step: 1, pace: 1, endText: "Go!", tick: "punch", fx: "fireworks"}},
+      {kind: "counter", font: "poster", x: 1150, y: 500, size: 150, color: "#2453ff", in: {type: "zoom", at: 1, dur: .7, ease: "easeOutExpo"},
+        cnt: {mode: "timer", dur: 30, ring: true, warn: 10, endText: "Time's up!", start: "manual"}},
+      {kind: "text", text: "Countdown starts by itself · the timer waits for ▶ Start (or T)", x: 800, y: 830, size: 30, color: "#716b5e", in: {type: "fade", at: 1.6, dur: .8, ease: "easeInOutSine"}},
+    ]}),
     S({bg: "g:#e0f0ff,#f3e8ff", trans: "iris", stops: [], els: [
       {kind: "text", text: "Your turn ✍️", x: 800, y: 300, size: 140, color: "#1d1b16", font: "hand", in: {type: "drop", at: 0, dur: 1.1, ease: "easeOutBounce", fx: "confetti"}, em: {type: "wobble", at: 1.4, dur: .8}},
       {kind: "text", text: "Tap any slide on the left. Tap anything on it.\nPick how it comes in. Draw its path. Press Present.", x: 800, y: 560, size: 46, color: "#2453ff", in: {type: "fade", at: 1, dur: 1, ease: "easeInOutSine"}},
